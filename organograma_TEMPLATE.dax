@@ -1,0 +1,1459 @@
+OrganogramaHTML = 
+
+VAR _src = ADDCOLUMNS(SUMMARIZE('Banco de Dados',
+    'Banco de Dados'[Profissional], 'Banco de Dados'[Plano de Carreira],
+    'Banco de Dados'[Setor], 'Banco de Dados'[Área], 'Banco de Dados'[Gestor],
+    'Banco de Dados'[URL], 'Banco de Dados'[Sigla], 'Banco de Dados'[E-mail Corporativo], 'Banco de Dados'[Admissão], 'Banco de Dados'[Nascimento], 'Banco de Dados'[Categoria Sistema]),
+    "AnoEnt", FORMAT(YEAR('Banco de Dado'[Admissão]), "0"))
+
+VAR _dados =
+    "[" &
+    CONCATENATEX(_src,
+    "{" &
+    """nome"":"""          & SUBSTITUTE(SUBSTITUTE('Banco de Dados'[Profissional],"""","'"),UNICHAR(10),"") & """," &
+    """faixaCarreira"":""" & SUBSTITUTE(SUBSTITUTE('Banco de Dados'[Plano de Carreira],"""","'"),UNICHAR(10),"") & """," &
+    """setor"":"""         & SUBSTITUTE(SUBSTITUTE('Banco de Dados'[Setor],"""","'"),UNICHAR(10),"") & """," &
+    """area"":"""          & SUBSTITUTE(SUBSTITUTE('Banco de Dados'[Área],"""","'"),UNICHAR(10),"") & """," &
+    """gestor"":"""        & SUBSTITUTE(SUBSTITUTE(IF(ISBLANK('Banco de Dado'[Gestor]),"N/A",'Banco de Dados'[Gestor]),"""","'"),UNICHAR(10),"") & """," &
+    """url"":"""           & SUBSTITUTE(IF(ISBLANK('Banco de Dados'[URL]),"",'Banco de Dados'[URL]),"""","'") & """," &
+    """sigla"":"""         & SUBSTITUTE(IF(ISBLANK('Banco de Dados'[Sigla]),"",'Banco de Dados'[Sigla]),"""","'") & """," &
+    """email"":"""         & SUBSTITUTE(IF(ISBLANK('Banco de Dados'[E-mail Corporativo]),"",'Banco de Dados'[E-mail Corporativo]),"""","'") & """," &
+    """anoEntrada"":"      & IF(ISBLANK([AnoEnt]),"null",[AnoEnt]) & "," &
+    """nascimento"":"""    & IF(ISBLANK('Banco de Dados'[Nascimento]),"",FORMAT('Banco de Dados'[Nascimento],"DD/MM")) & """," &
+    """catSistema"":"""    & SUBSTITUTE(SUBSTITUTE(IF(ISBLANK('Banco de Dados'[Categoria Sistema]),"",'Banco de Dados'[Categoria Sistema]),"""","'"),UNICHAR(10),"") & """," &
+    """celula"":"          & """" & """" &
+    "}" ,
+    ","
+    ) & "]"
+
+VAR _mock = "[{""nome"":""Ana Paula Ferreira"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Tributário"",""gestor"":""N/A"",""url"":"""",""sigla"":""APF"",""email"":""ana.ferreira@empresa.com"",""anoEntrada"":2010,""nascimento"":""12/03"",""catSistema"":"""",""celula"":""""},{""nome"":""Carlos Eduardo Lima"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Cível"",""gestor"":""N/A"",""url"":"""",""sigla"":""CEL"",""email"":""carlos.lima@empresa.com"",""anoEntrada"":2008,""nascimento"":""05/07"",""catSistema"":"""",""celula"":""""},{""nome"":""Beatriz Souza Martins"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Trabalhista"",""gestor"":""N/A"",""url"":"""",""sigla"":""BSM"",""email"":""beatriz.martins@empresa.com"",""anoEntrada"":2012,""nascimento"":""22/11"",""catSistema"":"""",""celula"":""""},{""nome"":""Roberto Alves Costa"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Societário"",""gestor"":""N/A"",""url"":"""",""sigla"":""RAC"",""email"":""roberto.costa@empresa.com"",""anoEntrada"":2009,""nascimento"":""18/04"",""catSistema"":"""",""celula"":""""},{""nome"":""Leticia Farias"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Imobiliário"",""gestor"":""N/A"",""url"":"""",""sigla"":""LF"",""email"":""leticia.farias@empresa.com"",""anoEntrada"":2013,""nascimento"":""01/01"",""catSistema"":"""",""celula"":""""},{""nome"":""Roberta Guimaraes"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Regulatório"",""gestor"":""N/A"",""url"":"""",""sigla"":""RG"",""email"":""roberta.guimaraes@empresa.com"",""anoEntrada"":2011,""nascimento"":""25/02"",""catSistema"":"""",""celula"":""""},{""nome"":""Wagner Borges"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Ambiental"",""gestor"":""N/A"",""url"":"""",""sigla"":""WB"",""email"":""wagner.borges@empresa.com"",""anoEntrada"":2014,""nascimento"":""06/10"",""catSistema"":"""",""celula"":""""},{""nome"":""Dulce Prado"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Contencioso"",""gestor"":""N/A"",""url"":"""",""sigla"":""DuP"",""email"":""dulce.prado@empresa.com"",""anoEntrada"":2010,""nascimento"":""08/02"",""catSistema"":"""",""celula"":""""},{""nome"":""Yara Cunha"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Penal"",""gestor"":""N/A"",""url"":"""",""sigla"":""YaC"",""email"":""yara.cunha@empresa.com"",""anoEntrada"":2013,""nascimento"":""10/03"",""catSistema"":"""",""celula"":""""},{""nome"":""Alan Ferraz"",""faixaCarreira"":""Faixa Preta"",""setor"":""Jurídico"",""area"":""Financeiro"",""gestor"":""N/A"",""url"":"""",""sigla"":""AlaF"",""email"":""alan.ferraz@empresa.com"",""anoEntrada"":2012,""nascimento"":""10/11"",""catSistema"":"""",""celula"":""""},{""nome"":""Fernanda Castro Neves"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Tributário"",""gestor"":""Ana Paula Ferreira"",""url"":"""",""sigla"":""FCN"",""email"":""fernanda.neves@empresa.com"",""anoEntrada"":2014,""nascimento"":""30/08"",""catSistema"":"""",""celula"":""""},{""nome"":""Marcelo Rodrigues"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Cível"",""gestor"":""Carlos Eduardo Lima"",""url"":"""",""sigla"":""MR"",""email"":""marcelo.rodrigues@empresa.com"",""anoEntrada"":2015,""nascimento"":""14/02"",""catSistema"":"""",""celula"":""""},{""nome"":""Juliana Pereira"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Trabalhista"",""gestor"":""Beatriz Souza Martins"",""url"":"""",""sigla"":""JP"",""email"":""juliana.pereira@empresa.com"",""anoEntrada"":2016,""nascimento"":""09/06"",""catSistema"":"""",""celula"":""""},{""nome"":""Thiago Mendes"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Societário"",""gestor"":""Roberto Alves Costa"",""url"":"""",""sigla"":""TM"",""email"":""thiago.mendes@empresa.com"",""anoEntrada"":2017,""nascimento"":""25/10"",""catSistema"":"""",""celula"":""""},{""nome"":""Miguel Pacheco"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Imobiliário"",""gestor"":""Leticia Farias"",""url"":"""",""sigla"":""MP"",""email"":""miguel.pacheco@empresa.com"",""anoEntrada"":2016,""nascimento"":""20/07"",""catSistema"":"""",""celula"":""""},{""nome"":""Samuel Andrade"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Regulatório"",""gestor"":""Roberta Guimaraes"",""url"":"""",""sigla"":""SA"",""email"":""samuel.andrade@empresa.com"",""anoEntrada"":2015,""nascimento"":""11/08"",""catSistema"":"""",""celula"":""""},{""nome"":""Xenia Couto"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Ambiental"",""gestor"":""Wagner Borges"",""url"":"""",""sigla"":""XC"",""email"":""xenia.couto@empresa.com"",""anoEntrada"":2017,""nascimento"":""22/01"",""catSistema"":"""",""celula"":""""},{""nome"":""Ednaldo Costa"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Contencioso"",""gestor"":""Dulce Prado"",""url"":"""",""sigla"":""EdC"",""email"":""ednaldo.costa@empresa.com"",""anoEntrada"":2014,""nascimento"":""24/05"",""catSistema"":"""",""celula"":""""},{""nome"":""Zenaide Furtado"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Penal"",""gestor"":""Yara Cunha"",""url"":"""",""sigla"":""ZeF"",""email"":""zenaide.furtado@empresa.com"",""anoEntrada"":2016,""nascimento"":""27/07"",""catSistema"":"""",""celula"":""""},{""nome"":""Barbara Leal"",""faixaCarreira"":""Faixa Marrom"",""setor"":""Jurídico"",""area"":""Financeiro"",""gestor"":""Alan Ferraz"",""url"":"""",""sigla"":""BaL"",""email"":""barbara.leal@empresa.com"",""anoEntrada"":2015,""nascimento"":""26/04"",""catSistema"":"""",""celula"":""""},{""nome"":""Camila Rocha"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Tributário"",""gestor"":""Fernanda Castro Neves"",""url"":"""",""sigla"":""CR"",""email"":""camila.rocha@empresa.com"",""anoEntrada"":2018,""nascimento"":""03/01"",""catSistema"":"""",""celula"":""""},{""nome"":""Diego Oliveira"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Cível"",""gestor"":""Marcelo Rodrigues"",""url"":"""",""sigla"":""DO"",""email"":""diego.oliveira@empresa.com"",""anoEntrada"":2018,""nascimento"":""17/09"",""catSistema"":"""",""celula"":""""},{""nome"":""Larissa Teixeira"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Trabalhista"",""gestor"":""Juliana Pereira"",""url"":"""",""sigla"":""LT"",""email"":""larissa.teixeira@empresa.com"",""anoEntrada"":2019,""nascimento"":""28/05"",""catSistema"":"""",""celula"":""""},{""nome"":""Felipe Gomes"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Societário"",""gestor"":""Thiago Mendes"",""url"":"""",""sigla"":""FG"",""email"":""felipe.gomes@empresa.com"",""anoEntrada"":2019,""nascimento"":""11/12"",""catSistema"":"""",""celula"":""""},{""nome"":""Nadia Rezende"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Imobiliário"",""gestor"":""Miguel Pacheco"",""url"":"""",""sigla"":""NR"",""email"":""nadia.rezende@empresa.com"",""anoEntrada"":2018,""nascimento"":""14/03"",""catSistema"":"""",""celula"":""""},{""nome"":""Tania Carmo"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Regulatório"",""gestor"":""Samuel Andrade"",""url"":"""",""sigla"":""TaC"",""email"":""tania.carmo@empresa.com"",""anoEntrada"":2018,""nascimento"":""04/06"",""catSistema"":"""",""celula"":""""},{""nome"":""Yasmin Leite"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Ambiental"",""gestor"":""Xenia Couto"",""url"":"""",""sigla"":""YL"",""email"":""yasmin.leite@empresa.com"",""anoEntrada"":2019,""nascimento"":""18/07"",""catSistema"":"""",""celula"":""""},{""nome"":""Fatima Gadelha"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Contencioso"",""gestor"":""Ednaldo Costa"",""url"":"""",""sigla"":""FaG"",""email"":""fatima.gadelha@empresa.com"",""anoEntrada"":2017,""nascimento"":""12/10"",""catSistema"":"""",""celula"":""""},{""nome"":""Adelson Brum"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Penal"",""gestor"":""Zenaide Furtado"",""url"":"""",""sigla"":""AdB"",""email"":""adelson.brum@empresa.com"",""anoEntrada"":2018,""nascimento"":""14/11"",""catSistema"":"""",""celula"":""""},{""nome"":""Cesar Evangelista"",""faixaCarreira"":""Faixa Azul"",""setor"":""Jurídico"",""area"":""Financeiro"",""gestor"":""Barbara Leal"",""url"":"""",""sigla"":""CE"",""email"":""cesar.evangelista@empresa.com"",""anoEntrada"":2018,""nascimento"":""15/08"",""catSistema"":"""",""celula"":""""},{""nome"":""Amanda Vieira"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Tributário"",""gestor"":""Camila Rocha"",""url"":"""",""sigla"":""AV"",""email"":""amanda.vieira@empresa.com"",""anoEntrada"":2020,""nascimento"":""07/03"",""catSistema"":"""",""celula"":""""},{""nome"":""Bruno Carvalho"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Cível"",""gestor"":""Diego Oliveira"",""url"":"""",""sigla"":""BC"",""email"":""bruno.carvalho@empresa.com"",""anoEntrada"":2020,""nascimento"":""19/08"",""catSistema"":"""",""celula"":""""},{""nome"":""Isabela Santos"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Trabalhista"",""gestor"":""Larissa Teixeira"",""url"":"""",""sigla"":""IS"",""email"":""isabela.santos@empresa.com"",""anoEntrada"":2021,""nascimento"":""02/07"",""catSistema"":"""",""celula"":""""},{""nome"":""Pedro Nascimento"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Societário"",""gestor"":""Felipe Gomes"",""url"":"""",""sigla"":""PN"",""email"":""pedro.nascimento@empresa.com"",""anoEntrada"":2021,""nascimento"":""24/11"",""catSistema"":"""",""celula"":""""},{""nome"":""Otavio Siqueira"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Imobiliário"",""gestor"":""Nadia Rezende"",""url"":"""",""sigla"":""OS"",""email"":""otavio.siqueira@empresa.com"",""anoEntrada"":2020,""nascimento"":""08/12"",""catSistema"":"""",""celula"":""""},{""nome"":""Ulisses Macedo"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Regulatório"",""gestor"":""Tania Carmo"",""url"":"""",""sigla"":""UM"",""email"":""ulisses.macedo@empresa.com"",""anoEntrada"":2020,""nascimento"":""29/11"",""catSistema"":"""",""celula"":""""},{""nome"":""Zoe Monteiro"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Ambiental"",""gestor"":""Yasmin Leite"",""url"":"""",""sigla"":""ZM"",""email"":""zoe.monteiro@empresa.com"",""anoEntrada"":2021,""nascimento"":""03/03"",""catSistema"":"""",""celula"":""""},{""nome"":""Gerson Albuquerque"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Contencioso"",""gestor"":""Fatima Gadelha"",""url"":"""",""sigla"":""GeA"",""email"":""gerson.albuquerque@empresa.com"",""anoEntrada"":2019,""nascimento"":""30/01"",""catSistema"":"""",""celula"":""""},{""nome"":""Berenice Fontes"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Penal"",""gestor"":""Adelson Brum"",""url"":"""",""sigla"":""BeF"",""email"":""berenice.fontes@empresa.com"",""anoEntrada"":2020,""nascimento"":""01/06"",""catSistema"":"""",""celula"":""""},{""nome"":""Diana Luz"",""faixaCarreira"":""Faixa Verde"",""setor"":""Jurídico"",""area"":""Financeiro"",""gestor"":""Cesar Evangelista"",""url"":"""",""sigla"":""DL"",""email"":""diana.luz@empresa.com"",""anoEntrada"":2020,""nascimento"":""07/06"",""catSistema"":"""",""celula"":""""},{""nome"":""Renata Almeida"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Tributário"",""gestor"":""Amanda Vieira"",""url"":"""",""sigla"":""RA"",""email"":""renata.almeida@empresa.com"",""anoEntrada"":2022,""nascimento"":""15/04"",""catSistema"":"""",""celula"":""""},{""nome"":""Lucas Barbosa"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Cível"",""gestor"":""Bruno Carvalho"",""url"":"""",""sigla"":""LB"",""email"":""lucas.barbosa@empresa.com"",""anoEntrada"":2022,""nascimento"":""08/02"",""catSistema"":"""",""celula"":""""},{""nome"":""Natalia Cruz"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Trabalhista"",""gestor"":""Isabela Santos"",""url"":"""",""sigla"":""NC"",""email"":""natalia.cruz@empresa.com"",""anoEntrada"":2022,""nascimento"":""31/10"",""catSistema"":"""",""celula"":""""},{""nome"":""Gustavo Pinto"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Societário"",""gestor"":""Pedro Nascimento"",""url"":"""",""sigla"":""GP"",""email"":""gustavo.pinto@empresa.com"",""anoEntrada"":2022,""nascimento"":""20/06"",""catSistema"":"""",""celula"":""""},{""nome"":""Paula Henrique"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Imobiliário"",""gestor"":""Otavio Siqueira"",""url"":"""",""sigla"":""PH"",""email"":""paula.henrique@empresa.com"",""anoEntrada"":2022,""nascimento"":""31/05"",""catSistema"":"""",""celula"":""""},{""nome"":""Vera Nogueira"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Regulatório"",""gestor"":""Ulisses Macedo"",""url"":"""",""sigla"":""VN"",""email"":""vera.nogueira@empresa.com"",""anoEntrada"":2022,""nascimento"":""13/04"",""catSistema"":"""",""celula"":""""},{""nome"":""Marcos Wanderley"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Ambiental"",""gestor"":""Zoe Monteiro"",""url"":"""",""sigla"":""MW"",""email"":""marcos.wanderley@empresa.com"",""anoEntrada"":2022,""nascimento"":""03/08"",""catSistema"":"""",""celula"":""""},{""nome"":""Heloisa Figueiro"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Contencioso"",""gestor"":""Gerson Albuquerque"",""url"":"""",""sigla"":""HeF"",""email"":""heloisa.figueiro@empresa.com"",""anoEntrada"":2021,""nascimento"":""17/06"",""catSistema"":"""",""celula"":""""},{""nome"":""Claudio Serpa"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Penal"",""gestor"":""Berenice Fontes"",""url"":"""",""sigla"":""ClS"",""email"":""claudio.serpa@empresa.com"",""anoEntrada"":2022,""nascimento"":""19/09"",""catSistema"":"""",""celula"":""""},{""nome"":""Evandro Queiroz"",""faixaCarreira"":""Faixa Roxa"",""setor"":""Jurídico"",""area"":""Financeiro"",""gestor"":""Diana Luz"",""url"":"""",""sigla"":""EQ"",""email"":""evandro.queiroz@empresa.com"",""anoEntrada"":2022,""nascimento"":""23/12"",""catSistema"":"""",""celula"":""""},{""nome"":""Viviane Moreira"",""faixaCarreira"":""Faixa Amarela"",""setor"":""Jurídico"",""area"":""Tributário"",""gestor"":""Renata Almeida"",""url"":"""",""sigla"":""VM"",""email"":""viviane.moreira@empresa.com"",""anoEntrada"":2023,""nascimento"":""13/09"",""catSistema"":"""",""celula"":""""},{""nome"":""Rafael Lima"",""faixaCarreira"":""Faixa Amarela"",""setor"":""Jurídico"",""area"":""Cível"",""gestor"":""Lucas Barbosa"",""url"":"""",""sigla"":""RL"",""email"":""rafael.lima@empresa.com"",""anoEntrada"":2023,""nascimento"":""27/01"",""catSistema"":"""",""celula"":""""},{""nome"":""Priscila Ramos"",""faixaCarreira"":""Faixa Amarela"",""setor"":""Jurídico"",""area"":""Trabalhista"",""gestor"":""Natalia Cruz"",""url"":"""",""sigla"":""PR"",""email"":""priscila.ramos@empresa.com"",""anoEntrada"":2023,""nascimento"":""06/05"",""catSistema"":"""",""celula"":""""},{""nome"":""Eduardo Torres"",""faixaCarreira"":""Faixa Amarela"",""setor"":""Jurídico"",""area"":""Societário"",""gestor"":""Gustavo Pinto"",""url"":"""",""sigla"":""ET"",""email"":""eduardo.torres@empresa.com"",""anoEntrada"":2023,""nascimento"":""16/12"",""catSistema"":"""",""celula"":""""},{""nome"":""Quirino Bastos"",""faixaCarreira"":""Faixa Amarela"",""setor"":""Jurídico"",""area"":""Imobiliário"",""gestor"":""Paula Henrique"",""url"":"""",""sigla"":""QB"",""email"":""quirino.bastos@empresa.com"",""anoEntrada"":2023,""nascimento"":""17/09"",""catSistema"":"""",""celula"":""""},{""nome"":""Flavia Duarte"",""faixaCarreira"":""Faixa Amarela"",""setor"":""Jurídico"",""area"":""Financeiro"",""gestor"":""Evandro Queiroz"",""url"":"""",""sigla"":""FlaD"",""email"":""flavia.duarte@empresa.com"",""anoEntrada"":2023,""nascimento"":""09/02"",""catSistema"":"""",""celula"":""""},{""nome"":""Mariana Lopes"",""faixaCarreira"":""Faixa Branca"",""setor"":""Jurídico"",""area"":""Cível"",""gestor"":""Rafael Lima"",""url"":"""",""sigla"":""ML"",""email"":""mariana.lopes@empresa.com"",""anoEntrada"":2024,""nascimento"":""23/03"",""catSistema"":"""",""celula"":""""},{""nome"":""Vinicius Duarte"",""faixaCarreira"":""Faixa Branca"",""setor"":""Jurídico"",""area"":""Tributário"",""gestor"":""Viviane Moreira"",""url"":"""",""sigla"":""VD"",""email"":""vinicius.duarte@empresa.com"",""anoEntrada"":2024,""nascimento"":""10/08"",""catSistema"":"""",""celula"":""""},{""nome"":""Carla Esteves"",""faixaCarreira"":""Faixa Branca"",""setor"":""Jurídico"",""area"":""Societário"",""gestor"":""Eduardo Torres"",""url"":"""",""sigla"":""CaE"",""email"":""carla.esteves@empresa.com"",""anoEntrada"":2024,""nascimento"":""29/03"",""catSistema"":"""",""celula"":""""},{""nome"":""Patricia Fonseca"",""faixaCarreira"":""Diretora"",""setor"":""Administrativo"",""area"":""Gestão de Pessoas"",""gestor"":""N/A"",""url"":"""",""sigla"":""PF"",""email"":""patricia.fonseca@empresa.com"",""anoEntrada"":2011,""nascimento"":""01/06"",""catSistema"":""Estratégico"",""celula"":""""},{""nome"":""Alexandre Cunha"",""faixaCarreira"":""Diretor"",""setor"":""Administrativo"",""area"":""Financeiro"",""gestor"":""N/A"",""url"":"""",""sigla"":""AC"",""email"":""alexandre.cunha@empresa.com"",""anoEntrada"":2010,""nascimento"":""29/09"",""catSistema"":""Estratégico"",""celula"":""""},{""nome"":""Josefa Lira"",""faixaCarreira"":""Diretora"",""setor"":""Administrativo"",""area"":""Operações"",""gestor"":""N/A"",""url"":"""",""sigla"":""JoL"",""email"":""josefa.lira@empresa.com"",""anoEntrada"":2012,""nascimento"":""21/08"",""catSistema"":""Estratégico"",""celula"":""""},{""nome"":""Silvia Monteiro"",""faixaCarreira"":""Consultora"",""setor"":""Administrativo"",""area"":""Gestão de Pessoas"",""gestor"":""Patricia Fonseca"",""url"":"""",""sigla"":""SM"",""email"":""silvia.monteiro@empresa.com"",""anoEntrada"":2015,""nascimento"":""14/04"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Anderson Braga"",""faixaCarreira"":""Consultor"",""setor"":""Administrativo"",""area"":""Financeiro"",""gestor"":""Alexandre Cunha"",""url"":"""",""sigla"":""AB"",""email"":""anderson.braga@empresa.com"",""anoEntrada"":2016,""nascimento"":""07/11"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Geraldo Vaz"",""faixaCarreira"":""Consultor"",""setor"":""Administrativo"",""area"":""Compliance"",""gestor"":""Alexandre Cunha"",""url"":"""",""sigla"":""GV"",""email"":""geraldo.vaz@empresa.com"",""anoEntrada"":2016,""nascimento"":""28/07"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Luana Brito"",""faixaCarreira"":""Consultora"",""setor"":""Administrativo"",""area"":""ESG"",""gestor"":""Patricia Fonseca"",""url"":"""",""sigla"":""LuB"",""email"":""luana.brito@empresa.com"",""anoEntrada"":2017,""nascimento"":""21/11"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Pamela Vilaca"",""faixaCarreira"":""Consultora"",""setor"":""Administrativo"",""area"":""Atendimento"",""gestor"":""Patricia Fonseca"",""url"":"""",""sigla"":""PaV"",""email"":""pamela.vilaca@empresa.com"",""anoEntrada"":2016,""nascimento"":""25/06"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Ubiratan Rios"",""faixaCarreira"":""Consultor"",""setor"":""Administrativo"",""area"":""Projetos"",""gestor"":""Alexandre Cunha"",""url"":"""",""sigla"":""UR"",""email"":""ubiratan.rios@empresa.com"",""anoEntrada"":2015,""nascimento"":""28/09"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Kenio Pinheiro"",""faixaCarreira"":""Consultor"",""setor"":""Administrativo"",""area"":""Operações"",""gestor"":""Josefa Lira"",""url"":"""",""sigla"":""KeP"",""email"":""kenio.pinheiro@empresa.com"",""anoEntrada"":2015,""nascimento"":""09/12"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Tatiane Correia"",""faixaCarreira"":""Estratégico"",""setor"":""Administrativo"",""area"":""Marketing"",""gestor"":""Patricia Fonseca"",""url"":"""",""sigla"":""TaC"",""email"":""tatiane.correia@empresa.com"",""anoEntrada"":2017,""nascimento"":""21/02"",""catSistema"":""Estratégico"",""celula"":""""},{""nome"":""Rodrigo Azevedo"",""faixaCarreira"":""Estratégico"",""setor"":""Administrativo"",""area"":""TI"",""gestor"":""Alexandre Cunha"",""url"":"""",""sigla"":""RoA"",""email"":""rodrigo.azevedo@empresa.com"",""anoEntrada"":2017,""nascimento"":""11/07"",""catSistema"":""Estratégico"",""celula"":""""},{""nome"":""Aline Freitas"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Gestão de Pessoas"",""gestor"":""Silvia Monteiro"",""url"":"""",""sigla"":""AF"",""email"":""aline.freitas@empresa.com"",""anoEntrada"":2018,""nascimento"":""03/12"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Marcos Batista"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Financeiro"",""gestor"":""Anderson Braga"",""url"":"""",""sigla"":""MB"",""email"":""marcos.batista@empresa.com"",""anoEntrada"":2018,""nascimento"":""19/05"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Hana Yoshida"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Compliance"",""gestor"":""Geraldo Vaz"",""url"":"""",""sigla"":""HY"",""email"":""hana.yoshida@empresa.com"",""anoEntrada"":2018,""nascimento"":""14/05"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Murilo Esteves"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""ESG"",""gestor"":""Luana Brito"",""url"":"""",""sigla"":""ME"",""email"":""murilo.esteves@empresa.com"",""anoEntrada"":2019,""nascimento"":""08/04"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Quintino Robles"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Atendimento"",""gestor"":""Pamela Vilaca"",""url"":"""",""sigla"":""QuR"",""email"":""quintino.robles@empresa.com"",""anoEntrada"":2018,""nascimento"":""02/10"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Valeria Stein"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Projetos"",""gestor"":""Ubiratan Rios"",""url"":"""",""sigla"":""VaS"",""email"":""valeria.stein@empresa.com"",""anoEntrada"":2017,""nascimento"":""15/12"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Carolina Xavier"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Marketing"",""gestor"":""Tatiane Correia"",""url"":"""",""sigla"":""CX"",""email"":""carolina.xavier@empresa.com"",""anoEntrada"":2019,""nascimento"":""26/08"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Henrique Sousa"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""TI"",""gestor"":""Rodrigo Azevedo"",""url"":"""",""sigla"":""HS"",""email"":""henrique.sousa@empresa.com"",""anoEntrada"":2019,""nascimento"":""08/01"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Lucia Wanderley"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Operações"",""gestor"":""Kenio Pinheiro"",""url"":"""",""sigla"":""LuW"",""email"":""lucia.wanderley@empresa.com"",""anoEntrada"":2017,""nascimento"":""26/03"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Bianca Melo"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""Gestão de Pessoas"",""gestor"":""Aline Freitas"",""url"":"""",""sigla"":""BM"",""email"":""bianca.melo@empresa.com"",""anoEntrada"":2020,""nascimento"":""15/10"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Caio Ribeiro"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""Financeiro"",""gestor"":""Marcos Batista"",""url"":"""",""sigla"":""CaR"",""email"":""caio.ribeiro@empresa.com"",""anoEntrada"":2020,""nascimento"":""04/04"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Ivan Lacerda"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""Compliance"",""gestor"":""Hana Yoshida"",""url"":"""",""sigla"":""IL"",""email"":""ivan.lacerda@empresa.com"",""anoEntrada"":2020,""nascimento"":""01/10"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Noemia Falcao"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""ESG"",""gestor"":""Murilo Esteves"",""url"":"""",""sigla"":""NoF"",""email"":""noemia.falcao@empresa.com"",""anoEntrada"":2021,""nascimento"":""29/08"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Rosana Meireles"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""Atendimento"",""gestor"":""Quintino Robles"",""url"":"""",""sigla"":""RoM"",""email"":""rosana.meireles@empresa.com"",""anoEntrada"":2020,""nascimento"":""20/02"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""William Tavares"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""Projetos"",""gestor"":""Valeria Stein"",""url"":"""",""sigla"":""WT"",""email"":""william.tavares@empresa.com"",""anoEntrada"":2019,""nascimento"":""03/05"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Debora Nunes"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""Marketing"",""gestor"":""Carolina Xavier"",""url"":"""",""sigla"":""DN"",""email"":""debora.nunes@empresa.com"",""anoEntrada"":2021,""nascimento"":""22/07"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Elias Campos"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""TI"",""gestor"":""Henrique Sousa"",""url"":"""",""sigla"":""EC"",""email"":""elias.campos@empresa.com"",""anoEntrada"":2021,""nascimento"":""30/11"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Mauro Faria"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""Operações"",""gestor"":""Lucia Wanderley"",""url"":"""",""sigla"":""MaF"",""email"":""mauro.faria@empresa.com"",""anoEntrada"":2019,""nascimento"":""13/07"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Fabiana Dias"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Gestão de Pessoas"",""gestor"":""Bianca Melo"",""url"":"""",""sigla"":""FD"",""email"":""fabiana.dias@empresa.com"",""anoEntrada"":2022,""nascimento"":""12/02"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Gabriel Mota"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Financeiro"",""gestor"":""Caio Ribeiro"",""url"":"""",""sigla"":""GM"",""email"":""gabriel.mota@empresa.com"",""anoEntrada"":2022,""nascimento"":""27/06"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Jessica Rocha"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Compliance"",""gestor"":""Ivan Lacerda"",""url"":"""",""sigla"":""JR"",""email"":""jessica.rocha@empresa.com"",""anoEntrada"":2022,""nascimento"":""17/03"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Omar Hassan"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""ESG"",""gestor"":""Noemia Falcao"",""url"":"""",""sigla"":""OH"",""email"":""omar.hassan@empresa.com"",""anoEntrada"":2023,""nascimento"":""13/01"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Sergio Neto"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Atendimento"",""gestor"":""Rosana Meireles"",""url"":"""",""sigla"":""SN"",""email"":""sergio.neto@empresa.com"",""anoEntrada"":2022,""nascimento"":""11/07"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Xuxa Paiva"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Projetos"",""gestor"":""William Tavares"",""url"":"""",""sigla"":""XuP"",""email"":""xuxa.paiva@empresa.com"",""anoEntrada"":2021,""nascimento"":""22/08"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Helena Pires"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Marketing"",""gestor"":""Debora Nunes"",""url"":"""",""sigla"":""HP"",""email"":""helena.pires@empresa.com"",""anoEntrada"":2023,""nascimento"":""09/09"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Igor Cardoso"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""TI"",""gestor"":""Elias Campos"",""url"":"""",""sigla"":""IC"",""email"":""igor.cardoso@empresa.com"",""anoEntrada"":2023,""nascimento"":""18/03"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Nilda Bezerra"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Operações"",""gestor"":""Mauro Faria"",""url"":"""",""sigla"":""NiB"",""email"":""nilda.bezerra@empresa.com"",""anoEntrada"":2021,""nascimento"":""02/11"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Joana Sampaio"",""faixaCarreira"":""Faixa Branca"",""setor"":""Administrativo"",""area"":""TI"",""gestor"":""Igor Cardoso"",""url"":"""",""sigla"":""JS"",""email"":""joana.sampaio@empresa.com"",""anoEntrada"":2024,""nascimento"":""24/05"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Kevin Araujo"",""faixaCarreira"":""Faixa Branca"",""setor"":""Administrativo"",""area"":""Marketing"",""gestor"":""Helena Pires"",""url"":"""",""sigla"":""KA"",""email"":""kevin.araujo@empresa.com"",""anoEntrada"":2024,""nascimento"":""16/10"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Kleber Assis"",""faixaCarreira"":""Faixa Branca"",""setor"":""Administrativo"",""area"":""Compliance"",""gestor"":""Jessica Rocha"",""url"":"""",""sigla"":""KlA"",""email"":""kleber.assis@empresa.com"",""anoEntrada"":2024,""nascimento"":""05/08"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Teresa Guedes"",""faixaCarreira"":""Faixa Branca"",""setor"":""Administrativo"",""area"":""Atendimento"",""gestor"":""Sergio Neto"",""url"":"""",""sigla"":""TeG"",""email"":""teresa.guedes@empresa.com"",""anoEntrada"":2024,""nascimento"":""06/04"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Osvaldo Leao"",""faixaCarreira"":""Faixa Branca"",""setor"":""Administrativo"",""area"":""Operações"",""gestor"":""Nilda Bezerra"",""url"":"""",""sigla"":""OsL"",""email"":""osvaldo.leao@empresa.com"",""anoEntrada"":2024,""nascimento"":""19/04"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Filipe Nobre"",""faixaCarreira"":""Faixa Branca"",""setor"":""Administrativo"",""area"":""Gestão de Pessoas"",""gestor"":""Fabiana Dias"",""url"":"""",""sigla"":""FiN"",""email"":""filipe.nobre@empresa.com"",""anoEntrada"":2024,""nascimento"":""10/02"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Gisela Muniz"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Projetos"",""gestor"":""Ubiratan Rios"",""url"":"""",""sigla"":""GiM"",""email"":""gisela.muniz@empresa.com"",""anoEntrada"":2018,""nascimento"":""17/05"",""catSistema"":""Tático"",""celula"":""""},{""nome"":""Hugo Salles"",""faixaCarreira"":""Tático"",""setor"":""Administrativo"",""area"":""Marketing"",""gestor"":""Carolina Xavier"",""url"":"""",""sigla"":""HuS"",""email"":""hugo.salles@empresa.com"",""anoEntrada"":2021,""nascimento"":""31/07"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Ingrid Peixoto"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Gestão de Pessoas"",""gestor"":""Bianca Melo"",""url"":"""",""sigla"":""InP"",""email"":""ingrid.peixoto@empresa.com"",""anoEntrada"":2023,""nascimento"":""08/03"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Jonas Menezes"",""faixaCarreira"":""Faixa Branca"",""setor"":""Administrativo"",""area"":""ESG"",""gestor"":""Omar Hassan"",""url"":"""",""sigla"":""JoM"",""email"":""jonas.menezes@empresa.com"",""anoEntrada"":2024,""nascimento"":""20/12"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Karen Mattos"",""faixaCarreira"":""Operacional"",""setor"":""Administrativo"",""area"":""Financeiro"",""gestor"":""Gabriel Mota"",""url"":"""",""sigla"":""KaM"",""email"":""karen.mattos@empresa.com"",""anoEntrada"":2023,""nascimento"":""14/06"",""catSistema"":""Operacional"",""celula"":""""},{""nome"":""Monica Cabral"",""faixaCarreira"":""Especialista"",""setor"":""Administrativo"",""area"":""Operações"",""gestor"":""Kenio Pinheiro"",""url"":"""",""sigla"":""MoCa"",""email"":""monica.cabral@empresa.com"",""anoEntrada"":2018,""nascimento"":""02/09"",""catSistema"":""Tático"",""celula"":""""}]"
+
+VAR _dados_real =
+    "[" &
+    CONCATENATEX(_src,
+    "{" &
+    """"nome"":""""          & SUBSTITUTE(SUBSTITUTE('Banco de Dados'[Profissional],"""","'"),UNICHAR(10),"") & """","" &
+    """"faixaCarreira"":"""" & SUBSTITUTE(SUBSTITUTE('Banco de Dados'[Plano de Carreira],"""","'"),UNICHAR(10),"") & """","" &
+    """"setor"":""""         & SUBSTITUTE(SUBSTITUTE('Banco de Dados'[Setor],"""","'"),UNICHAR(10),"") & """","" &
+    """"area"":""""          & SUBSTITUTE(SUBSTITUTE('Banco de Dados'[Área],"""","'"),UNICHAR(10),"") & """","" &
+    """"gestor"":""""        & SUBSTITUTE(SUBSTITUTE(IF(ISBLANK('Banco de Dados'[Gestor]),"N/A",'Banco de Dados'[Gestor]),"""","'"),UNICHAR(10),"") & """","" &
+    """"url"":""""           & SUBSTITUTE(IF(ISBLANK('Banco de Dados'[URL]),"",'Banco de Dados'[URL]),"""","'") & """","" &
+    """"sigla"":""""         & SUBSTITUTE(IF(ISBLANK('Banco de Dados'[Sigla]),"",'Banco de Dados'[Sigla]),"""","'") & """","" &
+    """"email"":""""         & SUBSTITUTE(IF(ISBLANK('Banco de Dados'[E-mail Corporativo]),"",'Banco de Dados'[E-mail Corporativo]),"""","'") & """","" &
+    """"anoEntrada"":""      & IF(ISBLANK([AnoEnt]),"null",[AnoEnt]) & "","" &
+    """"nascimento"":""""    & IF(ISBLANK('Banco de Dados'[Nascimento]),"",FORMAT('Banco de Dados'[Nascimento],"DD/MM")) & """","" &
+    """"catSistema"":""""    & SUBSTITUTE(SUBSTITUTE(IF(ISBLANK('Banco de Dados'[Categoria Sistema]),"",'Banco de Dados'[Categoria Sistema]),"""","'"),UNICHAR(10),"") & """","" &
+    """"celula"":""          & """""""" & """""""" &
+    "}",
+    ","
+    ) & "]"
+
+VAR _dados = IF(ISBLANK(_dados_real) || _dados_real = "[]", _mock, _dados_real)
+
+VAR _h1 = "<!DOCTYPE html>
+<html lang=""pt-BR"">
+<head>
+<meta charset=""UTF-8"">
+<meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+<title>Organograma Institucional</title>
+<link href=""https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap"" rel=""stylesheet"">
+<style>
+:root {
+  --bg:       #F5F4F2;
+  --surface:  #FFFFFF;
+  --border:   #E8E5E0;
+  --dark:     #1A1918;
+  --mid:      #5C5A58;
+  --light:    #A09E9C;
+  --gray:     #B0AEAC;
+  --red:      #E8320A;
+  --red-dim:  #C02A08;
+  --c-preta:  #1a1a1a;
+  --c-marrom: #8B5E3C;
+  --c-azul:   #1D6FD8;
+  --c-verde:  #1A9E52;
+  --c-roxa:   #7C3FAF;
+  --c-amar:   #C08000;
+  --c-branca: #6B7280;
+  --topbar-h: 54px;
+  --toolbar-h: 90px;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  height: var(--topbar-h);
+  flex-shrink: 0;
+  background: var(--dark);
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  z-index: 100;
+  border-bottom: 2px solid var(--red);
+}
+.brand { display: flex; align-items: center; margin-right: 32px; flex-shrink: 0; }
+.brand-slash { font-size: 22px; font-weight: 300; color: var(--gray); line-height: 1; letter-spacing: -2px; margin-right: 1px; }
+.brand-name  { font-size: 21px; font-weight: 400; color: var(--red); letter-spacing: -.5px; line-height: 1; }
+.brand-sep   { width: 1px; height: 22px; background: rgba(255,255,255,.15); margin: 0 24px; flex-shrink: 0; }
+.vtabs { display: flex; height: 100%; }
+.vtab {
+  padding: 0 18px;
+  font-size: 11px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase;
+  color: rgba(255,255,255,.35);
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  display: flex; align-items: center; gap: 7px;
+  transition: all .18s;
+  white-space: nowrap;
+  margin-bottom: -2px;
+}
+.vtab:hover { color: rgba(255,255,255,.7); }
+.vtab.active { color: #fff; border-bottom-color: var(--red); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.count-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(232,50,10,.15);
+  color: var(--red);
+  border: 1px solid rgba(232,50,10,.25);
+  font-size: 13px; font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.cp-total { color: rgba(255,255,255,.4); font-weight: 400; font-size: 11px; }
+.layout-toggle {
+  display: flex;
+  background: rgba(255,255,255,.07);
+  border-radius: 20px; padding: 3px; gap: 1px;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.lt-btn {
+  padding: 4px 11px; border-radius: 17px;
+  font-size: 11px; font-weight: 600;
+  color: rgba(255,255,255,.35);
+  cursor: pointer; transition: all .18s;
+}
+.lt-btn:hover { color: rgba(255,255,255,.7); }
+.lt-btn.active { background: var(--red); color: #fff; }
+.theme-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  border: 1.5px solid rgba(255,255,255,.14);
+  font-size: 15px; cursor: pointer;
+  transition: background .18s, transform .18s;
+  flex-shrink: 0;
+}
+.theme-btn:hover { background: rgba(255,255,255,.18); transform: scale(1.1); }
+.toolbar {
+  flex-shrink: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 22px 9px;
+  display: flex; flex-direction: column; gap: 9px;
+  z-index: 50;
+}
+.cf-row, .sf-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.cf-label, .sf-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+  color: var(--light); white-space: nowrap; margin-right: 2px;
+}
+.cf-sep { color: var(--border); font-size: 13px; flex-shrink: 0; }
+.cf-combo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 105px;
+  max-width: 160px;
+}
+.cf-select {
+  appearance: none; -webkit-appearance: none;
+  padding: 5px 24px 5px 10px;
+  border: 1.5px solid var(--border); border-radius: 20px;
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+  color: var(--dark); background: var(--bg);
+  cursor: pointer; outline: none;
+  background-image: url(""data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5 4.5-5z' fill='%23A09E9C'/%3E%3C/svg%3E"");
+  background-repeat: no-repeat; background-position: right 8px center;
+  transition: border-color .18s;
+  width: 100%;
+}
+.cf-select:focus { border-color: var(--red); }
+.cf-select.has-val { border-color: var(--red); color: var(--red); font-weight: 600; }
+.cf-input {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding: 5px 10px;
+  border: 1.5px solid var(--red); border-radius: 20px;
+  font-family: 'DM Sans', sans-serif; font-size: 11px;
+  color: var(--dark); background: var(--surface);
+  outline: none; width: 100%; z-index: 2;
+}
+.cf-input.vis { display: block; }
+.cf-dd {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px); left: 0;
+  min-width: 190px; max-height: 200px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  z-index: 1000;
+  padding: 4px 0;
+}
+.cf-dd.vis { display: block; }
+.cf-opt {
+  padding: 7px 14px;
+  font-size: 11px; font-weight: 500;
+  color: var(--dark);
+  cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cf-opt:hover { background: var(--bg); }
+.cf-opt.sel { color: var(--red); font-weight: 700; }
+.cf-opt.dim { color: var(--light); font-style: italic; }
+.cf-clear {
+  padding: 5px 11px; border-radius: 20px;
+  border: 1.5px solid var(--border); background: transparent;
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--light); cursor: pointer; transition: all .18s;
+}
+.cf-clear:hover { border-color: var(--red); color: var(--red); }
+.sf-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.sf-pill {
+  padding: 4px 11px; border-radius: 20px;
+  border: 1.5px solid var(--border); background: var(--bg);
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+  cursor: pointer; color: var(--mid); transition: all .15s; user-select: none;
+}
+.sf-pill:hover { border-color: var(--mid); }
+.sf-pill.on { background: var(--dark); color: #fff; border-color: var(--dark); }
+.sf-pill.on.fc-preta  { background: var(--c-preta);  border-color: var(--c-preta);  }
+.sf-pill.on.fc-marrom { background: var(--c-marrom); border-color: var(--c-marrom); }
+.sf-pill.on.fc-roxa   { background: var(--c-roxa);   border-color: var(--c-roxa);   }
+.sf-pill.on.fc-azul   { background: var(--c-azul);   border-color: var(--c-azul);   }
+.sf-pill.on.fc-verde  { background: var(--c-verde);  border-color: var(--c-verde);  }
+.sf-pill.on.fc-branca { background: var(--c-branca); border-color: var(--c-branca); }
+.sf-pill.on.fc-amar   { background: var(--c-amar);   border-color: var(--c-amar);   }
+.sf-divider { width: 1px; height: 18px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
+.main { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+.view { display: none; flex: 1; min-width: 0; overflow: hidden; }
+.view.active { display: flex; }
+.split-cards {
+  overflow-y: auto;
+  padding: 16px;
+  padding-right: 420px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+.split-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  right: 14px;
+  top: calc(var(--topbar-h) + var(--toolbar-h) + 10px);
+  max-height: calc(100vh - var(--topbar-h) - var(--toolbar-h) - 20px);
+  width: 390px;
+  height: 430px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+  padding: 12px;
+  overflow: hidden;
+  z-index: 40;
+}
+.split-circle.circle-full {
+  position: relative !important;
+  right: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: var(--bg) !important;
+  padding: 4px !important;
+  z-index: 1 !important;
+  flex: 1 !important;
+  align-self: stretch !important;
+  justify-content: center !important;
+}
+.split-circle.circle-full canvas {
+  width: min(calc(100vw - 8px), calc(100vh - 120px)) !important;
+  height: min(calc(100vw - 8px), calc(100vh - 120px)) !important;
+}
+.eco-controls {
+  position: absolute; bottom: 16px; right: 16px;
+  display: flex; flex-direction: column; gap: 4px; z-index: 10;
+}
+.eco-btn {
+  width: 28px; height: 28px; border-radius: 8px;
+  border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--mid); font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s; user-select: none; font-weight: 500;
+}
+.eco-btn:hover { border-color: var(--red); color: var(--red); }
+.eco-hint { position: absolute; bottom: 16px; left: 16px; font-size: 9px; color: var(--light); line-height: 1.5; }
+#viewHier { overflow-y: auto; padding: 24px; }
+.tree-wrap { min-width:"
+
+VAR _h2 = " 680px; max-width: 860px; margin: 0 auto; }
+.fblock { margin-bottom: 20px; animation: fu .35s ease both; }
+@keyframes fu { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.fheader {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 14px; border-radius: 9px; margin-bottom: 10px;
+  position: relative; overflow: hidden;
+}
+.fheader::before { content: ''; position: absolute; inset: 0; opacity: .07; background: currentColor; }
+.fdot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.fname-lbl { font-weight: 700; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.fqty {
+  margin-left: auto;
+  font-size: 12px; font-weight: 700;
+  background: rgba(0,0,0,.08);
+  padding: 2px 9px; border-radius: 10px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+}
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 15px 10px 11px;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  transition: all .2s; position: relative; overflow: hidden;
+  cursor: pointer; width: 100%;
+}
+.card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--fc, #ccc); border-radius: 12px 12px 0 0;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.09); border-color: var(--fc, #ccc); }
+.c-photo, .c-init { width: 62px; height: 62px; border-radius: 50%; flex-shrink: 0; }
+.c-photo { object-fit: cover; border: 2.5px solid var(--fc, #ddd); background: var(--bg); }
+.c-init  {
+  background: linear-gradient(135deg, #ece8e1, #d5cfc5);
+  border: 2.5px solid var(--fc, #ddd);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 700; color: var(--mid);
+}
+.c-name  { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.35; }
+.c-area  { font-size: 9.5px; color: var(--light); text-align: center; line-height: 1.3; }
+.c-cat   {
+  font-size: 9px; font-weight: 600; letter-spacing: .3px;
+  color: var(--fc, #999); background: color-mix(in srgb, var(--fc, #999) 10%, transparent);
+  padding: 1px 7px; border-radius: 8px; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.c-gest  {
+  font-size: 9.5px; color: var(--light); padding: 2px 6px;
+  background: var(--bg); border-radius: 4px; width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+}
+.bday-badge { position: absolute; top: 5px; right: 5px; font-size: 13px; line-height: 1; }
+.tree-card {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 8px 13px; margin: 3px 0;
+  transition: all .18s; position: relative; overflow: hidden; cursor: pointer;
+}
+.tree-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--fc, #ccc); border-radius: 10px 0 0 10px;
+}
+.tree-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); transform: translateX(2px); }
+.tc-photo, .tc-init { width: 33px; height: 33px; border-radius: 50%; flex-shrink: 0; }
+.tc-photo { object-fit: cover; border: 2px solid var(--fc, #ddd); background: var(--bg); }
+.tc-init  {
+  background: linear-gradient(135deg, #ece8e1, #d5cfc5);
+  border: 2px solid var(--fc, #ddd);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--mid);
+}
+.tc-info  { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.tc-name  { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-sub   { font-size: 10px; color: var(--light); }
+.tc-badge { margin-left: auto; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+.tc-arrow { margin-left: 5px; font-size: 11px; color: var(--border); cursor: pointer; transition: .18s; flex-shrink: 0; padding: 3px 5px; user-select: none; }
+.tc-arrow:hover { color: var(--red); }
+.circle-legend { display: none; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: var(--mid); }
+.leg-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.theme-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  border: 1.5px solid rgba(255,255,255,.14);
+  font-size: 15px; cursor: pointer;
+  transition: background .18s, transform .18s;
+  flex-shrink: 0;
+}
+.theme-btn:hover { background: rgba(255,255,255,.18); transform: scale(1.1); }
+body.dark {
+  --bg:      #131211; --surface: #1E1C1A; --border: #2E2C2A;
+  --dark:    #F0EDE8; --mid:     #9E9C9A; --light:  #6A6866; --gray: #4A4846;
+}
+body.dark .topbar { background: #0D0C0B; }
+body.dark .toolbar { background: #1A1816; border-bottom-color: #2A2826; }
+body.dark .cf-label, body.dark .sf-label { color: #6A6866; }
+body.dark .cf-sep { color: #2E2C2A; }
+body.dark .cf-select { background: #252320; color: #F0EDE8; border-color: #2E2C2A; }
+body.dark .cf-select.has-val { color: var(--red); }
+body.dark .cf-input { background: #252320; color: #F0EDE8; }
+body.dark .cf-dd { background: #252320; border-color: #2E2C2A; }
+body.dark .cf-opt { color: #F0EDE8; }
+body.dark .cf-opt:hover { background: #1E1C1A; }
+body.dark .cf-clear { color: #6A6866; border-color: #2E2C2A; }
+body.dark .cf-clear:hover { border-color: var(--red); color: var(--red); }
+body.dark .card { background: #1E1C1A; border-color: #2E2C2A; }
+body.dark .card:hover { box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+body.dark .c-name  { color: #F0EDE8; }
+body.dark .c-area  { color: #6A6866; }
+body.dark .c-init { background: linear-gradient(135deg, #2a2826, #1e1c1a); color: #9E9C9A; }
+body.dark .c-gest { background: #252320; color: #6A6866; }
+body.dark .c-cat  { background: rgba(255,255,255,.06); }
+body.dark .fblock .fname-lbl { color: inherit; }
+body.dark .fqty { color: #F0EDE8; background: rgba(255,255,255,.06); }
+body.dark .fheader::before { opacity: .12; }
+body.dark .main { background: #131211; }
+body.dark .split-cards { background: #131211; }
+body.dark .modal-box { background: #1E1C1A; }
+body.dark .modal-head { border-bottom-color: #2E2C2A; }
+body.dark .modal-nome { color: #F0EDE8; }
+body.dark .modal-lbl  { color: #6A6866; }
+body.dark .modal-val  { color: #F0EDE8; }
+body.dark .modal-val.empty { color: #6A6866; }
+body.dark .modal-init { background: linear-gradient(135deg, #2a2826, #1e1c1a); color: #9E9C9A; }
+body.dark .modal-body { background: #1E1C1A; }
+body.dark .modal-close { border-color: #3A3836; color: #9E9C9A; }
+body.dark .split-circle { background: #1A1816; border-color: #2E2C2A; box-shadow: 0 8px 32px rgba(0,0,0,.5); }
+body.dark .eco-btn { background: #1E1C1A; border-color: #3A3836; color: #9E9C9A; }
+body.dark .eco-hint { color: #4A4846; }
+body.dark .tree-card { background: #1E1C1A; border-color: #2E2C2A; }
+body.dark .tc-name { color: #F0EDE8; }
+body.dark .tc-sub  { color: #6A6866; }
+body.dark .tc-init { background: linear-gradient(135deg, #2a2826, #1e1c1a); color: #9E9C9A; }
+body.dark .tc-badge { color: inherit; }
+body.dark .tc-arrow { color: #2E2C2A; }
+body.dark .tc-arrow:hover { color: var(--red); }
+body.dark .bday-box { background: #1E1C1A; }
+body.dark .bday-header { border-bottom-color: #2E2C2A; }
+body.dark .bday-title { color: #F0EDE8; }
+body.dark .bday-sub   { color: #6A6866; }
+body.dark .bday-card { background: #252320; border-color: #2E2C2A; }
+body.dark .bday-name  { color: #F0EDE8; }
+body.dark .bday-faixa { color: #6A6866; }
+body.dark .bday-footer { border-top-color: #2E2C2A; }
+body.dark .bday-close-btn { background: #3A3836; color: #F0EDE8; }
+body.dark .bday-close-btn:not(:disabled):hover { background: var(--red); color: #fff; }
+body.dark .bday-init { background: linear-gradient(135deg, #2a2826, #1e1c1a); color: #9E9C9A; }
+body.dark .sf-pill { background: #252320; border-color: #2E2C2A; color: #9E9C9A; }
+body.dark .sf-pill:hover { border-color: #9E9C9A; }
+body.dark .tip { background: #0D0C0B; color: #F0EDE8; }
+body.dark .empty { color: #4A4846; }
+body.dark ::-webkit-scrollbar-thumb { background: #3A3836; }
+.tip {
+  display: none; position: fixed;
+  background: var(--dark); color: #fff;
+  padding: 9px 13px; border-radius: 9px;
+  font-size: 11px; line-height: 1.7;
+  z-index: 9999; max-width: 220px;
+  pointer-events: none;
+  box-shadow: 0 4px 20px rgba(0,0,0,.25);
+  border-left: 2px solid var(--red);
+}
+.tip.on { display: block; }
+.tip strong { font-size: 12px; display: block; margin-bottom: 1px; }
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.55); backdrop-filter: blur(3px);
+  z-index: 10000; align-items: center; justify-content: center;
+}
+.modal-overlay.on { display: flex; }
+.modal-box {
+  background: var(--surface); border-radius: 18px;
+  width: 340px; max-width: 95vw;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35);
+  overflow: hidden; animation: mIn .22s ease;
+  border-top: 4px solid var(--modal-cor, #ccc);
+}
+@keyframes mIn { from { opacity: 0; transform: scale(.93) translateY(12px); } to { opacity: 1; transform: none; } }
+.modal-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-photo, .modal-init { width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0; }
+.modal-photo { object-fit: cover; border: 3px solid var(--modal-cor, #ddd); background: var(--bg); }
+.modal-init  {
+  background: linear-gradient(135deg, #ece8e1, #d5cfc5);
+  border: 3px solid var(--modal-cor, #ddd);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; color: var(--mid);
+}
+.modal-headinfo { flex: 1; min-width: 0; }
+.modal-nome   { font-size: 15px; font-weight: 700; line-height: 1.3; }
+.modal-faixa  {
+  display: inline-block; margin-top: 5px;
+  font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+  color: var(--modal-cor, #999);
+  background: color-mix(in srgb, var(--modal-cor, #999) 12%, transparent);
+  padding: 2px 9px; border-radius: 10px;
+}
+.modal-close {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1.5px solid var(--border); background: transparent;
+  font-size: 16px; cursor: pointer; color: var(--mid);
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s; flex-shrink: 0; align-self: flex-start;
+}
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+.modal-body { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 7px; }
+.modal-row  { display: flex; align-items: flex-start; gap: 10px; }
+.modal-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; width: 18px; text-align: center; }
+.modal-lbl  { font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--light); margin-bottom: 1px; }
+.modal-val  { font-size: 12px; font-weight: 500; color: var(--dark); }
+.modal-val.empty { color: var(--light); font-style: italic; }
+.empty { text-align: center; padding: 60px; color: var(--light); font-size: 13px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+#cc, #cc-jur, #cc-adm { cursor: grab; }
+#cc:active, #cc-jur:active, #cc-adm:active { cursor: grabbing; }
+.bday-btn {
+  display: none; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.18);
+  font-size: 17px; cursor: pointer; transition: background .18s, transform .18s;
+  flex-shrink: 0; animation: bdayPulse 2s infinite;
+}
+.bday-btn.on { display: flex; }
+.bday-btn:hover { background: rgba(255,255,255,.22); transform: scale(1.12); }
+@keyframes bdayPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,200,0,.0); }
+  50% { box-shadow: 0 0 0 6px rgba(255,200,0,.25); }
+}
+.bday-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(10,8,6,.72); backdrop-filter: blur(4px);
+  z-index: 20000; align-items: center; justify-content: center; flex-direction: column;
+}
+.bday-overlay.on { display: flex; }
+.bday-box {
+  background: var(--surface); border-radius: 22px;
+  width: 560px; max-width: 96vw; max-height: 88vh;
+  box-shadow: 0 32px 80px rgba(0,0,0,.45);
+  overflow: hidden; animation: mIn .28s ease; display: flex; flex-direction: column;
+}
+.bday-header { padding: 28px 28px 18px; text-align: center; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.bday-title { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.bday-sub   { font-size: 12px; color: var(--light); margin-top: 5px; }
+.bday-countdown { font-size: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--light); margin-top: 8px; }
+.bday-cards-wrap { overflow-y: auto; padding: 22px 28px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.bday-card {
+  background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 16px 14px 13px; width: 120px;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  position: relative; overflow: hidden;
+}
+.bday-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--fc, #ccc); border-radius: 14px 14px 0 0; }
+.bday-emoji { position: absolute; top: 6px; right: 8px; font-size: 15px; line-height: 1; }
+.bday-photo { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--fc, #ddd); background: var(--bg); }
+.bday-init  {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, #ece8e1, #d5cfc5);
+  border: 2.5px solid var(--fc, #ddd);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 700; color: var(--mid);
+}
+.bday-name  { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.3; }
+.bday-faixa { font-size: 9.5px; color: var(--light); text-align: center; }
+.bday-footer { padding: 14px 28px 20px; text-align: center; flex-shrink: 0; border-top: 1px solid var(--border); }
+.bday-close-btn {
+  padding: 9px 32px; border-radius: 20px; background: var(--dark); color: #fff;
+  border: none; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: background .18s;
+}
+.bday-close-btn:disabled { background: var(--border); color: var(--light); cursor: not-allowed; }
+.bday-close-btn:not(:disabled):hover { background: var(--red); }
+</style>
+</head>
+<body>
+<nav class=""topbar"">
+  <div class=""brand""><span class=""brand-slash"">/</span><span class=""brand-name"">empresa</spa"
+
+VAR _h3 = "n></div>
+  <div class=""brand-sep""></div>
+  <div class=""vtabs"">
+    <div class=""vtab active"" onclick=""setTab('Split',this)"">&#x229E; Visão Geral</div>
+  </div>
+  <div class=""topbar-right"">
+    <div class=""layout-toggle"" id=""ltg"">
+      <div class=""lt-btn active"" onclick=""setLayout('both',this)"">&#x229E; Ambos</div>
+      <div class=""lt-btn""        onclick=""setLayout('cards',this)"">&#x1FAA7; Cards</div>
+      <div class=""lt-btn""        onclick=""setLayout('circle',this)"">&#x1F535; Círculo</div>
+    </div>
+    <div class=""theme-btn"" id=""themeBtn"" onclick=""toggleTheme()"" title=""Alternar tema"">🌙</div>
+    <div class=""bday-btn""  id=""bdayBtn""  onclick=""openBdayFromBtn()"" title=""Aniversariantes do dia"">🥳</div>
+    <div class=""count-pill""><span id=""cp-filtered"">—</span><span class=""cp-total"" id=""cp-total""></span></div>
+  </div>
+</nav>
+<div class=""toolbar"" id=""toolbar"">
+  <div class=""cf-row"">
+    <span class=""cf-label"">Filtrar</span>
+    <div class=""cf-combo"" id=""cb-setor"">
+      <select class=""cf-select"" id=""cfS""><option value="""">Setor</option></select>
+      <input  class=""cf-input""  id=""inS"" type=""text"" placeholder=""Setor..."" autocomplete=""off"">
+      <div    class=""cf-dd""     id=""ddS""></div>
+    </div>
+    <span class=""cf-sep"">›</span>
+    <div class=""cf-combo"" id=""cb-area"">
+      <select class=""cf-select"" id=""cfA""><option value="""">Área</option></select>
+      <input  class=""cf-input""  id=""inA"" type=""text"" placeholder=""Área..."" autocomplete=""off"">
+      <div    class=""cf-dd""     id=""ddA""></div>
+    </div>
+    <span class=""cf-sep"">›</span>
+    <div class=""cf-combo"" id=""cb-gestor"">
+      <select class=""cf-select"" id=""cfG""><option value="""">Gestor</option></select>
+      <input  class=""cf-input""  id=""inG"" type=""text"" placeholder=""Gestor..."" autocomplete=""off"">
+      <div    class=""cf-dd""     id=""ddG""></div>
+    </div>
+    <span class=""cf-sep"">›</span>
+    <div class=""cf-combo"" id=""cb-prof"">
+      <select class=""cf-select"" id=""cfP""><option value="""">Profissional</option></select>
+      <input  class=""cf-input""  id=""inP"" type=""text"" placeholder=""Profissional..."" autocomplete=""off"">
+      <div    class=""cf-dd""     id=""ddP""></div>
+    </div>
+    <span class=""cf-sep"">›</span>
+    <div class=""cf-combo"" id=""cb-celula"">
+      <select class=""cf-select"" id=""cfX1""><option value="""">Célula</option></select>
+      <input  class=""cf-input""  id=""inX1"" type=""text"" placeholder=""Célula..."" autocomplete=""off"">
+      <div    class=""cf-dd""     id=""ddX1""></div>
+    </div>
+    <button class=""cf-clear"" onclick=""clearF()"">&#x2715; Limpar</button>
+  </div>
+  <div class=""sf-row"">
+    <span class=""sf-label"">Carreira</span>
+    <div class=""sf-pills"" id=""fpills""></div>
+    <div class=""sf-divider""></div>
+    <span class=""sf-label"">Tempo</span>
+    <div class=""sf-pills"">
+      <div class=""sf-pill"" data-t=""0-1""  onclick=""tg(this,'tempo')"">‹ 1 ano</div>
+      <div class=""sf-pill"" data-t=""1-3""  onclick=""tg(this,'tempo')"">1–3 anos</div>
+      <div class=""sf-pill"" data-t=""3-5""  onclick=""tg(this,'tempo')"">3–5 anos</div>
+      <div class=""sf-pill"" data-t=""5+""   onclick=""tg(this,'tempo')"">5+ anos</div>
+    </div>
+  </div>
+</div>
+<div class=""main"">
+  <div class=""view active"" id=""viewSplit"">
+    <div class=""split-cards"" id=""cardsPane""></div>
+    <div class=""split-circle"" id=""circlePane"">
+      <canvas id=""cc""></canvas>
+      <div class=""circle-legend"" id=""cleg""></div>
+      <div class=""eco-controls"">
+        <div class=""eco-btn"" onclick=""zoomC(cState,1.2,drawCircle)"">+</div>
+        <div class=""eco-btn"" onclick=""zoomC(cState,0.83,drawCircle)"">−</div>
+        <div class=""eco-btn"" onclick=""resetC(cState,drawCircle)"" style=""font-size:12px"">⌂</div>
+      </div>
+      <div class=""eco-hint"">Scroll = zoom · Arrastar = pan</div>
+    </div>
+  </div>
+  <div class=""view"" id=""viewEco"" style=""gap:0"">
+    <div style=""flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow:hidden;position:relative"">
+      <div style=""font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--light);margin-bottom:8px"">Jurídico</div>
+      <canvas id=""cc-jur""></canvas>
+      <div class=""circle-legend"" id=""cleg-jur""></div>
+      <div class=""eco-controls"">
+        <div class=""eco-btn"" onclick=""zoomC(eJur,1.2,drawEco)"">+</div>
+        <div class=""eco-btn"" onclick=""zoomC(eJur,0.83,drawEco)"">−</div>
+        <div class=""eco-btn"" onclick=""resetC(eJur,drawEco)"" style=""font-size:12px"">⌂</div>
+      </div>
+      <div class=""eco-hint"">Scroll = zoom · Arrastar = pan</div>
+    </div>
+    <div style=""width:1px;background:var(--border);flex-shrink:0""></div>
+    <div style=""flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow:hidden;position:relative"">
+      <div style=""font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--light);margin-bottom:8px"">Administrativo</div>
+      <canvas id=""cc-adm""></canvas>
+      <div class=""circle-legend"" id=""cleg-adm""></div>
+      <div class=""eco-controls"">
+        <div class=""eco-btn"" onclick=""zoomC(eAdm,1.2,drawEco)"">+</div>
+        <div class=""eco-btn"" onclick=""zoomC(eAdm,0.83,drawEco)"">−</div>
+        <div class=""eco-btn"" onclick=""resetC(eAdm,drawEco)"" style=""font-size:12px"">⌂</div>
+      </div>
+      <div class=""eco-hint"">Scroll = zoom · Arrastar = pan</div>
+    </div>
+  </div>
+  <div class=""view"" id=""viewHier"">
+    <div class=""tree-wrap"" id=""tw""></div>
+  </div>
+</div>
+<div class=""tip"" id=""tip""></div>
+<div class=""modal-overlay"" id=""modalOverlay"" onclick=""closeModal(event)"">
+  <div class=""modal-box"" id=""modalBox"">
+    <div class=""modal-head"" id=""modalHead""></div>
+    <div class=""modal-body"" id=""modalBody""></div>
+  </div>
+</div>
+<div class=""bday-overlay"" id=""bdayOverlay"" onclick=""bdayClickOutside(event)"">
+  <div class=""bday-box"" id=""bdayBox"">
+    <div class=""bday-header"">
+      <div class=""bday-title"">🎈 Aniversariantes do dia! 🥳🎉</div>
+      <div class=""bday-sub"">Hoje é dia de comemorar com essas pessoas especiais</div>
+      <div class=""bday-countdown"" id=""bdayCountdown""></div>
+    </div>
+    <div class=""bday-cards-wrap"" id=""bdayCards""></div>
+    <div class=""bday-footer"">
+      <button class=""bday-close-btn"" id=""bdayCloseBtn"" onclick=""closeBday()"" disabled>Fechar</button>
+    </div>
+  </div>
+</div>
+<script>
+var DADOS_RAW = __DADOS__;
+var ANO = new Date().getFullYear();
+var ANIM_THRESHOLD = 50;
+
+var BLACKLIST = [
+  // { campo: 'faixaCarreira', valor: 'Sócio Consultor' }
+];
+
+var AGREGADOR = [
+  // { nome: 'Nome Completo', areas: ['Área 1', 'Área 2'] }
+];
+
+var FILTROS_EXTRAS = [
+  { key: 'celula', campo: 'celula', label: 'Célula', cbId: 'cb-celula', selId: 'cfX1', inId: 'inX1', ddId: 'ddX1' }
+];
+
+var COR_MAP = {
+  'Faixa Preta':     '#1a1a1a', 'Sócio Consultor': '#1a1a1a',
+  'Diretoria':       '#1a1a1a', 'Diretora':        '#1a1a1a', 'Diretor': '#1a1a1a',
+  'Faixa Marrom':    '#8B5E3C', 'Consultores':     '#8B5E3C',
+  'Consultor':       '#8B5E3C', 'Consultora':      '#8B5E3C',
+  'Faixa Azul':      '#1D6FD8', 'Estratégico':     '#1D6FD8',
+  'Faixa Verde':     '#1A9E52', 'Especialista':    '#1A9E52',
+  'Faixa Roxa':      '#7C3FAF', 'Tático':          '#7C3FAF',
+  'Faixa Branca':    '#6B7280',
+  'Faixa Amarela':   '#C08000', 'Operacional':     '#C08000'
+};
+var FAIXAS_JUR = [
+  { k: 'Faixa Branca', c: '#6B7280' }, { k: 'Faixa Amarela', c: '#C08000' },
+  { k: 'Faixa Roxa',   c: '#7C3FAF' }, { k: 'Faixa Verde',   c: '#1A9E52' },
+  { k: 'Faixa Azul',   c: '#1D6FD8' }, { k: 'Faixa Marrom',  c: '#8B5E3C' },
+  { k: 'Faixa Preta',  c: '#1a1a1a' }
+];
+var FAIXAS_ADM = [
+  { k: 'Faixa Branca', c: '#6B7280' }, { k: 'Operacional',  c: '#C08000' },
+  { k: 'Especialista', c: '#1A9E52' }, { k: 'Tático',       c: '#7C3FAF' },
+  { k: 'Estratégico',  c: '#1D6FD8' }, { k: 'Consultores',  c: '#8B5E3C' },
+  { k: 'Consultor',    c: '#8B5E3C' }, { k: 'Consultora',   c: '#8B5E3C' },
+  { k: 'Diretoria',    c: '#1a1a1a' }, { k: 'Diretora',     c: '#1a1a1a' },
+  { k: 'Diretor',      c: '#1a1a1a' }
+];
+var CLS_MAP = {
+  'Faixa Preta':   'fc-preta',  'Sócio Consultor': 'fc-preta',
+  'Diretoria':     'fc-preta',  'Diretora':        'fc-preta',  'Diretor': 'fc-preta',
+  'Faixa Marrom':  'fc-marrom', 'Consultores':     'fc-marrom',
+  'Consultor':     'fc-marrom', 'Consultora':      'fc-marrom',
+  'Faixa Azul':    'fc-azul',   'Estratégico':     'fc-azul',
+  'Faixa Verde':   'fc-verde',  'Especialista':    'fc-verde',
+  'Faixa Roxa':    'fc-roxa',   'Tático':          'fc-roxa',
+  'Faixa Branca':  'fc-branca',
+  'Faixa Amarela': 'fc-amar',   'Operacional':     'fc-amar'
+};
+var ORDER_CARDS = [
+  'Faixa Preta','Diretoria','Diretora','Diretor','Sócio Consultor',
+  'Consultores','Consultor','Consultora','Faixa Marrom',
+  'Faixa Azul','Estratégico','Faixa Verde','Especialista',
+  'Faixa Roxa','Tático','Faixa Amarela','Operacional','Faixa Branca'
+];
+
+function applyBlacklistAndAggregator(raw) {
+  var result = [];
+  raw.forEach(function(p) {
+    var blocked = BLACKLIST.some(function(bl) {
+      return (p[bl.campo]||'').toLowerCase() === bl.valor.toLowerCase();
+    });
+    if (blocked) return;
+    var agg = AGREGADOR.find(function(a){ return a.nome === p.nome; });
+    if (agg) {
+      agg.areas.forEach(function(area) {
+        result.push(Object.assign({}, p, { area: area }));
+      });
+    } else {
+      result.push(p);
+    }
+  });
+  return result;
+}
+
+var DADOS = applyBlacklistAndAggregator(DADOS_RAW);
+
+var _imgCache = {};
+function loadDotImg(url) {
+  if (_imgCache[url] !== undefined) return _imgCache[url];
+  _imgCache[url] = null;
+  var im = new Image();
+  im.onload = function() { _imgCache[url] = im; if (!_animActive) drawCircle(); };
+  im.onerror = function() { _imgCache[url] = true; if (!_animActive) drawCircle(); };
+  im.src = url;
+  return null;
+}
+
+var curTab    = 'Split';
+var curLayout = 'both';
+var aFaixas   = new Set();
+var aTempos   = new Set();
+var aSexos    = new Set();
+var collapsed = new Set();
+var cState = { scale"
+
+VAR _h4 = ": 1, offX: 0, offY: 0, drag: false, lx: 0, ly: 0 };
+var eJur   = { scale: 1, offX: 0, offY: 0, drag: false, lx: 0, ly: 0 };
+var eAdm   = { scale: 1, offX: 0, offY: 0, drag: false, lx: 0, ly: 0 };
+var dots = [], dotsJur = [], dotsAdm = [];
+var _animFrame = null;
+var _animActive = false;
+var _animHover = false;
+var _orbitAngles = {};
+var _bdayCanClose = false;
+var _bdayTimer    = null;
+var _openCombo    = null;
+var _sel = { setor:'', area:'', gestor:'', prof:'', celula:'' };
+
+function shouldAnimate() { return filtered().length <= ANIM_THRESHOLD; }
+function isNA(v) { return !v || ['n/a','na','','null','undefined'].indexOf((v+'').trim().toLowerCase()) >= 0; }
+function ini2(n) { var p=(n||'').trim().split(' '); return (p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase(); }
+function safe(s) { return (s||'').replace(/\\/g,'\\\\').replace(/'/g,""\\'""); }
+function fCor(p) { return COR_MAP[p.faixaCarreira] || '#999'; }
+function anos(p) { return p.anoEntrada ? ANO - parseInt(p.anoEntrada) : null; }
+function todayDDMM() { var d=new Date(); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'); }
+function bdayKey() { return 'bday_seen_'+new Date().toISOString().slice(0,10); }
+
+function updateToolbarH() {
+  var tb = document.getElementById('toolbar');
+  if (tb) document.documentElement.style.setProperty('--toolbar-h', tb.offsetHeight + 'px');
+}
+
+function getOpts(key) {
+  var sScope = _sel.setor  ? DADOS.filter(function(d){ return d.setor===_sel.setor; }) : DADOS;
+  var aScope = _sel.area   ? sScope.filter(function(d){ return d.area===_sel.area; }) : sScope;
+  var gScope = _sel.gestor ? aScope.filter(function(d){ return !isNA(d.gestor)&&d.gestor===_sel.gestor; }) : aScope;
+  var pScope = _sel.prof   ? gScope.filter(function(d){ return d.nome===_sel.prof; }) : gScope;
+  if (key==='setor')  return [...new Set(DADOS.map(function(d){ return d.setor;   }).filter(Boolean))].sort();
+  if (key==='area')   return [...new Set(sScope.map(function(d){ return d.area;   }).filter(Boolean))].sort();
+  if (key==='gestor') return [...new Set(aScope.map(function(d){ return d.gestor; }).filter(function(v){ return !isNA(v); }))].sort();
+  if (key==='prof')   return [...new Set(gScope.map(function(d){ return d.nome;   }).filter(Boolean))].sort();
+  if (key==='celula') return [...new Set(pScope.map(function(d){ return d.celula; }).filter(Boolean))].sort();
+  return [];
+}
+
+function getComboIds(key) {
+  var base = { setor:['cb-setor','cfS','inS','ddS'], area:['cb-area','cfA','inA','ddA'], gestor:['cb-gestor','cfG','inG','ddG'], prof:['cb-prof','cfP','inP','ddP'] };
+  if (base[key]) return base[key];
+  var ex = FILTROS_EXTRAS.find(function(f){ return f.key===key; });
+  if (ex) return [ex.cbId, ex.selId, ex.inId, ex.ddId];
+  return null;
+}
+
+function renderDD(key, q) {
+  var ids = getComboIds(key);
+  if (!ids) return;
+  var opts = getOpts(key);
+  if (q) opts = opts.filter(function(o){ return o.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+  var cur = _sel[key] || '';
+  var html = '<div class=""cf-opt dim"" onmousedown=""pickOpt(\'' + key + '\',\'\')"">— Todos —</div>';
+  opts.forEach(function(o) {
+    html += '<div class=""cf-opt' + (o===cur?' sel':'') + '"" onmousedown=""pickOpt(\'' + key + '\',\'' + safe(o) + '\')"">'+o+'</div>';
+  });
+  document.getElementById(ids[3]).innerHTML = html;
+}
+
+function openCombo(key) {
+  if (_openCombo && _openCombo !== key) closeCombo(_openCombo);
+  _openCombo = key;
+  var ids = getComboIds(key);
+  if (!ids) return;
+  document.getElementById(ids[1]).style.visibility = 'hidden';
+  var inp = document.getElementById(ids[2]);
+  inp.classList.add('vis');
+  inp.value = '';
+  inp.focus();
+  renderDD(key, '');
+  document.getElementById(ids[3]).classList.add('vis');
+}
+
+function closeCombo(key) {
+  var ids = getComboIds(key);
+  if (!ids) return;
+  document.getElementById(ids[2]).classList.remove('vis');
+  document.getElementById(ids[3]).classList.remove('vis');
+  document.getElementById(ids[1]).style.visibility = '';
+  if (_openCombo === key) _openCombo = null;
+}
+
+function pickOpt(key, val) {
+  _sel[key] = val;
+  if (key==='setor')  { _sel.area=''; _sel.gestor=''; _sel.prof=''; _sel.celula=''; }
+  if (key==='area')   { _sel.gestor=''; _sel.prof=''; _sel.celula=''; }
+  if (key==='gestor') { _sel.prof=''; _sel.celula=''; }
+  if (key==='prof')   { _sel.celula=''; }
+  closeCombo(key);
+  syncSelects();
+  buildFaixaPills();
+  ra();
+}
+
+function syncSelects() {
+  var base = [
+    {id:'cfS',lbl:'Setor',key:'setor'},{id:'cfA',lbl:'Área',key:'area'},
+    {id:'cfG',lbl:'Gestor',key:'gestor'},{id:'cfP',lbl:'Profissional',key:'prof'}
+  ];
+  FILTROS_EXTRAS.forEach(function(f){ base.push({id:f.selId,lbl:f.label,key:f.key}); });
+  base.forEach(function(m) {
+    var el = document.getElementById(m.id);
+    if (!el) return;
+    var v = _sel[m.key] || '';
+    el.innerHTML = '<option value="""">' + m.lbl + '</option>' + (v ? '<option value=""' + safe(v) + '"" selected>'+v+'</option>' : '');
+    el.classList.toggle('has-val', !!v);
+  });
+}
+
+document.addEventListener('click', function(e) {
+  if (!_openCombo) return;
+  var ids = getComboIds(_openCombo);
+  if (!ids) return;
+  var cb = document.getElementById(ids[0]);
+  if (cb && !cb.contains(e.target)) closeCombo(_openCombo);
+});
+
+var _allComboKeys = ['setor','area','gestor','prof'].concat(FILTROS_EXTRAS.map(function(f){ return f.key; }));
+_allComboKeys.forEach(function(key) {
+  var ids = getComboIds(key);
+  if (!ids) return;
+  var inp = document.getElementById(ids[2]);
+  var sel = document.getElementById(ids[1]);
+  if (inp) {
+    inp.addEventListener('input', function(){ renderDD(key, this.value); });
+    inp.addEventListener('keydown', function(e){ if(e.key==='Escape') closeCombo(key); });
+  }
+  if (sel) sel.addEventListener('mousedown', function(e){ e.preventDefault(); openCombo(key); });
+});
+
+function checkBday() {
+  try {
+    var hoje = todayDDMM();
+    var anivs = DADOS.filter(function(p){ return p.nascimento===hoje; });
+    if (!anivs.length) return;
+    document.getElementById('bdayBtn').classList.add('on');
+    if (localStorage.getItem(bdayKey())) return;
+    localStorage.setItem(bdayKey(), '1');
+    showBday(anivs);
+  } catch(e){}
+}
+function openBdayFromBtn() {
+  try {
+    var hoje = todayDDMM();
+    var anivs = DADOS.filter(function(p){ return p.nascimento===hoje; });
+    if (!anivs.length) return;
+    showBday(anivs);
+  } catch(e){}
+}
+function showBday(lista) {
+  var html = '';
+  lista.forEach(function(p) {
+    var cor = fCor(p);
+    var foto = p.url
+      ? '<img class=""bday-photo"" src=""' + p.url + '"" style=""border-color:' + cor + '"" onerror=""this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"">'
+      + '<div class=""bday-init"" style=""display:none;border-color:' + cor + ';--fc:' + cor + '"">' + ini2(p.nome) + '</div>'
+      : '<div class=""bday-init"" style=""border-color:' + cor + ';--fc:' + cor + '"">' + ini2(p.nome) + '</div>';
+    html += '<div class=""bday-card"" style=""--fc:' + cor + '""><span class=""bday-emoji"">🥳</span>' + foto
+      + '<div class=""bday-name"">' + p.nome + '</div><div class=""bday-faixa"">' + (p.faixaCarreira||'') + '</div></div>';
+  });
+  document.getElementById('bdayCards').innerHTML = html;
+  document.getElementById('bdayOverlay').classList.add('on');
+  _bdayCanClose = false;
+  var btn = document.getElementById('bdayCloseBtn'); btn.disabled = true;
+  var secs = 3; var cd = document.getElementById('bdayCountdown');
+  cd.textContent = 'Você poderá fechar em ' + secs + 's...';
+  _bdayTimer = setInterval(function(){
+    secs--;
+    if (secs > 0) { cd.textContent = 'Você poderá fechar em ' + secs + 's...'; }
+    else { clearInterval(_bdayTimer); _bdayCanClose = true; btn.disabled = false; cd.textContent = ''; }
+  }, 1000);
+}
+function closeBday() { if (!_bdayCanClose) return; document.getElementById('bdayOverlay').classList.remove('on'); }
+function bdayClickOutside(e) { if (!_bdayCanClose) return; if (e.target===document.getElementById('bdayOverlay')) closeBday(); }
+
+function filtered() {
+  if (!DADOS || !DADOS.length) return [];
+  return DADOS.filter(function(d) {
+    if (_sel.setor  && d.setor  !== _sel.setor)  return false;
+    if (_sel.area   && d.area   !== _sel.area)   return false;
+    if (_sel.gestor && (isNA(d.gestor)||d.gestor!==_sel.gestor) && d.nome!==_sel.gestor) return false;
+    if (_sel.prof   && d.nome   !== _sel.prof)   return false;
+    if (_sel.celula && (d.celula||'') !== _sel.celula) return false;
+    if (aFaixas.size && !aFaixas.has(d.faixaCarreira)) return false;
+    if (aSexos.size  && !aSexos.has(d.sexo))  return false;
+    if (aTempos.size) {
+      var yr = anos(d); if (yr===null) return false;
+      var m = false;
+      aTempos.forEach(function(t) {
+        if (t==='0-1' && yr<1)            m=true;
+        if (t==='1-3' && yr>=1 && yr<3)   m=true;
+        if (t==='3-5' && yr>=3 && yr<5)   m=true;
+        if (t==='5+'  && yr>=5)            m=true;
+      });
+      if (!m) return false;
+    }
+    return true;
+  });
+}
+
+function clearF() {
+  Object.keys(_sel).forEach(function(k){ _sel[k]=''; });
+  aFaixas.clear(); aTempos.clear(); aSexos.clear();
+  document.querySelectorAll('.sf-pill.on').forEach(function(el){ el.classList.remove('on'); });
+  syncSelects(); buildFaixaPills(); ra();
+}
+
+function buildFaixaPills() {
+  var scope = DADOS;
+  if (_sel.setor)  scope = scope.filter(function(d){ return d.setor===_sel.setor; });
+  if (_sel.area)   scope = scope.filter(function(d){ return d.area===_sel.area; });
+  if (_sel.gestor) scope = scope.filter(function(d){ return !isNA(d.gestor)&&d.gestor===_sel.gestor; });
+  var presentes = new Set(scope.map(function(d){ return d.faixaCarreira; }).filter(Boolean));
+  var html = '';
+  ORDER_CARDS.forEach(function(k) {
+    if (!presentes.has(k)) return;
+    var cls = CLS_MAP[k]||''; var ativa = aFaixas.has(k)?' on':'';
+    html += '<div class=""sf-pill '+cls+ativa+'"" onclick=""togFaixa(\''+k+'\')"">'+k.replace('Faixa ','')+'</div>';
+  });
+  document.getElementById('fpills').innerHTML = html;
+}
+function togFaixa(k) { if(aFaixas.has(k))aFaixas.delete(k); else aFaixas.add(k); buildFaixaPills(); ra(); }
+function tg(el, type) {
+  var key=el.dataset.t; var set=type==='tempo'?aTempos:aSexos;
+  if(set.has(key))set.delete(key); else set.add(key);
+  el.classList.toggle('on',set.has(key)); ra();
+}
+
+function setTab(name,el) {
+  curTab=name;
+  document.querySelectorAll('.vtab').forEach(function(t){ t.classList.remove('active'); });
+  el.classList.add('active');
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+  document.getElementById('view'+name).classList.add('active');
+  document.getElementById('ltg').style.display=name==='Split'?'flex':'none';
+  if(name==='Split'){ applyLayout(); setTimeout(drawCircle,60); }
+  if(name==='Eco') setTimeout(drawEco,60);
+  ra();
+}
+function setLayout(l,el) {
+  curLayout=l;
+  document.querySelectorAll('.lt-btn').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+  applyLayout();
+}
+function applyLayout() {
+  var cp=document.getElementById('cardsPane'), ci=document.getElementById('circlePane'), vw=document.getElementById('viewSplit');
+  if(curLayout==='both') {
+    cp.style.display=''; cp.style.paddingRight='420px';
+    ci.style.display='flex'; ci.classList.remove('circle-full'); vw.style.overflow='';
+    setTimeout(drawCircle,60);
+  }
+  if(curLayout==='cards') {
+    cp.style.display=''; cp.style.paddingRight='16px';
+    ci.style.display='none'; ci.classList.remove('circle-full'); vw.style.overflow='';
+  }
+  if(curLayout==='circle') {
+    cp.style.display='none'; ci.style.display='flex'; ci.classList.add('circle-full'); vw.style.overflow='hidden';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      resetC(cState,drawCircle);
+      if(shouldAnimate()){startAnim();}else{stopAnim();}
+    });});
+  }
+}
+
+function ra() {
+  var f=filtered(), total=DADOS?DADOS.length:0;
+  document.getElementById('cp-filtered').textContent=f.length+' prof.';
+  document.getElementById('cp-total').textContent=(f.length!==total&&total>0)?'/ '+total+' total':'';
+  renderCards(f);
+  if(curTab==='Hier') renderTree(f);
+  if(curTab==='Eco')  drawEco();
+  if(curTab==='Split'||curLayout!=='cards') {
+    if(shouldAnimate()){startAnim();}else{stopAnim(); drawCircle();}
+  }
+}
+
+function isBday(p) { return p.nascimento&&p.nascimento===todayDDMM(); }
+
+function renderCards(f) {
+  var c=document.getElementById('cardsPane');
+  if(!f.length){ c.innerHTML='<div class=""empty"">Nenhum profissional encontrado.</div>'; return; }
+  var by={}; ORDER_CARDS.forEach(function(k){ by[k]=[]; });
+  f.forEach(function(p){ var k=p.faixaCarreira||'Outro'; if(!by[k])by[k]=[]; by[k].push(p); });
+  window._pCache=[]; var html='';
+  ORDER_CARDS.forEach(function(fc,i) {
+    var ps=by[fc]; if(!ps||!ps.length) return;
+    var cor=COR_MAP[fc]||'#999';
+    html+='<div class=""fblock"" style=""animation-delay:'+i*.04+'s"">';
+    html+='<div class=""fheader"" style=""color:'+cor+'"">';
+    html+='<div class=""fdot""></div><span class=""fname-lbl"">'+fc+'</span>';
+    html+='<span class=""fqty"">'+ps.length+' pessoa'+(ps.length!==1?'s':'')+'</span></div>';
+    html+='<div class=""grid"">';
+    ps.forEach(function(p) {
+      var idx=window._pCache.length; window._pCache.push(p);
+      var cor2=fCor(p); var a=anos(p); var bday=isBday(p);
+      var foto=p.url
+        ?'<img class=""c-photo"" src=""'+p.url+'"" style=""--fc:'+cor2+'"" onerror=""this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"">'
+         +'<div class=""c-init"" style=""display:none;--fc:'+cor2+'"">' +ini2(p.nome)+'</div>'
+        :'<div class=""c-init"" style=""--fc:'+cor2+'"">' +ini2(p.nome)+'</div>';
+      html+='<div class=""card"" style=""--fc:'+cor2+'"" onclick=""openModalIdx('+idx+')""'
+        +' onmouseenter=""tipShow(event,\''+safe(p.nome)+'\',\''+safe(p.area||'')+'\',\''+safe(p.faixaCarreira||'')+'\',\''+safe(isNA(p.gestor)?'':p.gestor)+'\','+(a!==null?a:'null')+')"" onmouseleave=""tipHide()"">'
+        +(bday?'<span class=""bday-badge"">🥳</span>':'')+foto
+        +'<div class=""c-name"">'+p.nome+'</div>'
+        +(p.area?'<div class=""c-area"">'+(p.setor?p.setor+' · ':'')+p.area+'</div>':'')
+        +(p.setor==='Administrativo'&&p.catSistema?'<div class=""c-cat"" style=""--fc:'+cor2+'"">' +p.catSistema+'</div>':'')
+        +(!isNA(p.gestor)?'<div class=""c-gest"">↑ '+p.gestor.split(' ')[0]+'</div>':'')
+        +'</div>';
+    });
+    html+='</div></div>';
+  });
+  c.innerHTML=html;
+}
+
+function renderTree(f) {
+  var wrap=document.getElementById('tw');
+  if(!f.length){ wrap.innerHTML='<div class=""empty"">Nenhum profissional encontrado.</div>'; return; }
+  var byName={}; f.forEach(function(p){ byName[p.nome]=p; });
+  var ch={}; f.forEach(function(p){ ch[p.nome]=[]; });
+  var roots=[];
+  f.forEach(function(p) {
+    var g=isNA(p.gestor)?null:p.gestor;
+    if(!g||!byName[g]) roots.push(p.nome);
+    else { if(!ch[g])ch[g]=[]; ch[g].push(p.nome); }
+  });
+  function node(nome,depth,isLast,pLines) {
+    var p=byName[nome]; if(!p) return '';
+    var cor=fCor(p); var kids=ch[nome]||[]; var isCol=collapsed.has(nome);
+    var pre='';
+    if(depth>0){
+      for(var i=0;i<depth-1;i++)
+        pre+='<div style=""width:30px;flex-shrink:0;position:relative"">'+(pLines[i]?'<div style=""position:absolute;left:15px;top:0;bottom:0;width:1.5px;background:var(--border)""></div>':'')+'</div>';
+      pre+='<div style=""width:30px;flex-shrink:0;position:relative"">'
+        +'<div style=""position:absolute;left:15px;top:0;height:52%;width:1.5px;background:var(--border)""></div>'
+        +'<div style=""position:absolute;left:15px;top:52%;width:15px;height:1.5px;background:var(--border)""></div>'
+        +(!isLast?'<div style=""position:absolute;left:15px;top:52%;bottom:0;width:1.5px;background:var(--border)""></div>':'')
+        +'</div>';
+    }
+    var a=anos(p); var aStr=a!==null?' · '+a+'a':'';
+    var foto2=p.url
+      ?'<img class=""tc-photo"" src=""'+p.url+'"" style=""--fc:'+cor+'"" onerror=""this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"">'
+       +'<div class=""tc-init"" style=""display:none;--fc:'+cor+'"">' +ini2(p.nome)+'</div>'
+      :'<div class=""tc-init"" style=""--fc:'+cor+'"">' +ini2(p.nome)+'</div>';
+    var tidx=window._pCache?window._pCache.length:0;
+    if(!window._pCache)window._pCache=[];
+    window._pCache.push(p);
+    return '<div><div style=""display:flex;align-items:center"">'+pre
+      +'<div class=""tree-card"" style=""--fc:'+cor+';flex:1;max-width:500px"" onclick=""openModalIdx('+tidx+')""'
+      +' onmouseenter=""tipShow(event,\''+safe(p.nome)+'\',\''+safe(p.area||'')+'\',\''+safe(p.faixaCarreira||'')+'\',\''+safe(isNA(p.gestor)?'':p.gestor)+'\','+(a!==null?a:'null')+')"" onmouseleave=""tipHide()"">'
+      +foto2
+      +'<div class=""tc-info""><div class=""tc-name"">'+p.nome+'</div>'
+      +'<div class=""tc-sub"">'+(p.faixaCarreira||'')+(p.area?' · '+p.area:'')+aStr+'</div></div>'
+      +(kids.length?'<div class=""tc-badge"" style=""background:'+cor+'18;color:'+cor+'"">' +kids.length+' ▾</div>':'')
+      +(kids.length?'<div class=""tc-arrow"" onclick=""event.stopPropagation();togN(\''+safe(nome)+'\')"">\'+(isCol?\'▶\':\'▼\')+\'</div>':'')
+      +'</div></div>'
+      +(!isCol&&kids.length?kids.map(function(k,i){ return node(k,depth+1,i===kids.length-1,[...pLines,!isLast]); }).join(''):'')
+      +'</div>';
+  }
+  wrap.innerHTML='<div>'+roots.map(function(r,i){ return node(r,0,i===roots.length-1,[]); }).join('')+'</div>';
+}
+function togN(n){ if(collapsed.has(n))collapsed.delete(n); else collapsed.add(n); renderTree(filtered()); }
+
+function rowHtml(icon,label,val) {
+  var isEmpty=!val||isNA(val);
+  return '<div class=""modal-row""><div class=""modal-icon"">'+icon+'</div>'
+    +'<div><div class=""modal-lbl"">'+label+'</div>'
+    +'<div class=""modal-val'+(isEmpty?' empty':'')+'"">'+(isEmpty?'Não informado':val)+'</div></div></div>';
+}
+function openModalIdx(idx){ if(window._pCache&&window._pCache[idx])openModal(window._pCache[idx]); }
+function openModal(p){
+  tipHide();
+  var cor=fCor(p); var a=anos(p);
+  var box=document.getElementById('modalBox');
+  box.style.setProperty('--modal-cor',cor); box.style.borderTopColor=cor;
+  var foto=p.url
+    ?'<img class=""modal-photo"" src=""'+p.url+'"" style=""border-color:'+cor+'"" onerror=""this.style.display=\'none\'"">'
+    :'<div class=""modal-init"" style=""border-color:'+cor+'"">' +ini2(p.nome)+'</div>';
+  document.getElementById('modalHead').innerHTML=foto
+    +'<div class=""modal-headinfo""><div class=""modal-nome"">'+p.nome+'</div>'
+    +'<div class=""modal-faixa"" style=""color:'+cor+';background:'+cor+'22"">'+(p.faixaCarreira||'—')+'</div></div>'
+    +'<button class=""modal-close"" onclick=""closeModal()"">✕</button>';
+  document.getElementById('modalBody').innerHTML=
+      rowHtml('🏷️','SIGLA',p.sigla)
+    + rowHtml('⭐','PLANO DE CARREIRA',p.faixaCarreira)
+    + rowHtml('📁','ÁREA',p.area)
+    + rowHtml('📧','E-MAIL CORPORATIVO',p.email)
+    + rowHtml('👤','GESTOR',isNA("
+
+VAR _h5 = "p.gestor)?'':p.gestor)
+    + rowHtml('🕐','TEMPO DE CASA',a!==null?a+' ano'+(a!==1?'s':''):'')
+    + (p.setor==='Administrativo'&&p.catSistema?rowHtml('🖥️','CATEGORIA SISTEMA',p.catSistema):'')
+    + (p.celula?rowHtml('🔷','CÉLULA',p.celula):'');
+  document.getElementById('modalOverlay').classList.add('on');
+}
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('on');
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){closeModal(); if(_bdayCanClose)closeBday();} });
+
+function zoomC(st,f,redraw){ st.scale=Math.min(Math.max(st.scale*f,0.3),5); redraw(); }
+function resetC(st,redraw){ st.scale=1; st.offX=0; st.offY=0; redraw(); }
+
+function drawRing(pessoas,faixasDef,st,id,anglesMap) {
+  var dpr=window.devicePixelRatio||1;
+  var canvas=document.getElementById(id);
+  var pane=canvas.parentElement;
+  if(!pane.offsetWidth||!pane.offsetHeight) return [];
+  var maxW=Math.min(pane.offsetWidth-16,pane.offsetHeight-16);
+  if(maxW<80) maxW=Math.min(pane.offsetWidth,pane.offsetHeight)-16;
+  if(maxW<40) maxW=280;
+  canvas.style.width=maxW+'px'; canvas.style.height=maxW+'px';
+  canvas.width=maxW*dpr; canvas.height=maxW*dpr;
+  var ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr); ctx.clearRect(0,0,maxW,maxW);
+  var cx=maxW/2, cy=maxW/2;
+  var maxR=maxW/2-14, coreR=maxR*.12;
+  ctx.save();
+  ctx.translate(cx+st.offX,cy+st.offY);
+  ctx.scale(st.scale,st.scale);
+  ctx.translate(-cx,-cy);
+  var by={};
+  faixasDef.forEach(function(fc){ by[fc.k]=[]; });
+  pessoas.forEach(function(p){ var k=p.faixaCarreira||''; if(by[k]!==undefined)by[k].push(p); });
+  var actFx=faixasDef.filter(function(fc){ return by[fc.k]&&by[fc.k].length>0; });
+  if(!actFx.length){
+    ctx.restore();
+    ctx.fillStyle='#A09E9C'; ctx.font=""400 12px 'DM Sans',sans-serif"";
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('Sem dados',cx,cy);
+    return [];
+  }
+  var nR=actFx.length;
+  var ringW=(maxR-coreR)/nR;
+  for(var i=0;i<nR;i++){
+    var fc=actFx[i], r2=coreR+(i+1)*ringW;
+    ctx.beginPath(); ctx.arc(cx,cy,r2,0,Math.PI*2);
+    ctx.fillStyle=fc.c+'0D'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,r2,0,Math.PI*2);
+    ctx.strokeStyle=fc.c+'55'; ctx.lineWidth=1.2; ctx.stroke();
+    var rOrb=coreR+i*ringW+ringW*.52;
+    ctx.beginPath(); ctx.arc(cx,cy,rOrb,0,Math.PI*2);
+    ctx.strokeStyle=fc.c+'30'; ctx.lineWidth=0.8;
+    ctx.setLineDash([3,5]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  var gr=ctx.createRadialGradient(cx,cy,0,cx,cy,coreR);
+  gr.addColorStop(0,'#C02A08'); gr.addColorStop(1,'#E8320A');
+  ctx.beginPath(); ctx.arc(cx,cy,coreR,0,Math.PI*2);
+  ctx.fillStyle=gr; ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.font='700 '+Math.max(11,coreR*.32)+""px 'DM Sans',sans-serif"";
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(String(pessoas.length),cx,cy-coreR*.13);
+  ctx.font='400 '+Math.max(7,coreR*.18)+""px 'DM Sans',sans-serif"";
+  ctx.fillStyle='rgba(255,255,255,.75)';
+  ctx.fillText('prof.',cx,cy+coreR*.28);
+  var localDots=[];
+  actFx.forEach(function(fc,ri){
+    var ps=by[fc.k], n=ps.length;
+    var r3=coreR+ri*ringW+ringW*.52;
+    var speed=0.00008+ri*0.000025;
+    var dir=ri%2===0?1:-1;
+    var circ=2*Math.PI*r3;
+    var drMax=Math.min(ringW*0.44, circ/(n*2.5));
+    var dr=Math.max(4.5,drMax);
+    var step=(Math.PI*2)/n;
+    var nKey=id+'_'+fc.k+'_n';
+    var nChanged=(anglesMap[nKey]!==n);
+    if(nChanged) anglesMap[nKey]=n;
+    ps.forEach(function(p,pi){
+      var dotKey=id+'_'+fc.k+'_'+pi;
+      if(nChanged || anglesMap[dotKey]===undefined){
+        anglesMap[dotKey]=-Math.PI/2+pi*step;
+      }
+      if(!_animHover) anglesMap[dotKey]+=speed*dir;
+      var angle=anglesMap[dotKey];
+      var px=cx+r3*Math.cos(angle);
+      var py=cy+r3*Math.sin(angle);
+      ctx.beginPath(); ctx.arc(px,py,dr+1.5,0,Math.PI*2);
+      ctx.fillStyle='#fff'; ctx.fill();
+      if (pessoas.length<=80 && p.url) {
+        var cached=loadDotImg(p.url);
+        if (cached===true) {
+          ctx.beginPath(); ctx.arc(px,py,dr,0,Math.PI*2);
+          ctx.fillStyle=fc.c; ctx.fill();
+          ctx.font='bold '+Math.max(6,Math.floor(dr*.75))+'px sans-serif';
+          ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+          ctx.fillText(ini2(p.nome),px,py);
+        } else if (cached) {
+          try {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(px,py,dr,0,Math.PI*2); ctx.clip();
+            ctx.drawImage(cached,px-dr,py-dr,dr*2,dr*2);
+            ctx.restore();
+            ctx.beginPath(); ctx.arc(px,py,dr,0,Math.PI*2);
+            ctx.strokeStyle=fc.c; ctx.lineWidth=1.5; ctx.stroke();
+          } catch(e) {
+            try { ctx.restore(); } catch(e2){}
+            _imgCache[p.url]=true;
+            ctx.beginPath(); ctx.arc(px,py,dr,0,Math.PI*2);
+            ctx.fillStyle=fc.c; ctx.fill();
+          }
+        } else {
+          ctx.beginPath(); ctx.arc(px,py,dr,0,Math.PI*2);
+          ctx.fillStyle=fc.c; ctx.fill();
+        }
+      } else {
+        ctx.beginPath(); ctx.arc(px,py,dr,0,Math.PI*2);
+        ctx.fillStyle=fc.c; ctx.fill();
+      }
+      localDots.push({p:p,x:px,y:py,r:dr+5});
+    });
+  });
+  ctx.restore();
+  var legId=id==='cc'?'cleg':id==='cc-jur'?'cleg-jur':'cleg-adm';
+  var legEl=document.getElementById(legId);
+  if(legEl) legEl.innerHTML=actFx.map(function(fc){
+    return '<div class=""leg-item""><div class=""leg-dot"" style=""background:'+fc.c+'"">' +'</div>'+fc.k.replace('Faixa ','')+'</div>';
+  }).join('');
+  return localDots;
+}
+
+function drawCircle(){
+  var fx=ORDER_CARDS.slice().reverse().map(function(k){ return {k:k,c:COR_MAP[k]||'#999'}; });
+  dots=drawRing(filtered(),fx,cState,'cc',_orbitAngles);
+}
+function animLoop(){ if(!_animActive)return; drawCircle(); _animFrame=requestAnimationFrame(animLoop); }
+function startAnim(){ if(_animActive)return; _animActive=true; animLoop(); }
+function stopAnim(){ _animActive=false; if(_animFrame){cancelAnimationFrame(_animFrame);_animFrame=null;} }
+function drawEco(){
+  var f=filtered();
+  dotsJur=drawRing(f.filter(function(p){ return p.setor==='Jurídico'; }),FAIXAS_JUR,eJur,'cc-jur',{});
+  dotsAdm=drawRing(f.filter(function(p){ return p.setor==='Administrativo'; }),FAIXAS_ADM,eAdm,'cc-adm',{});
+}
+
+function setupCanvas(canvasId,stateObj,dotsGetter,redrawFn){
+  var el=document.getElementById(canvasId);
+  el.addEventListener('wheel',function(e){
+    e.preventDefault(); e.stopPropagation();
+    stateObj.scale=Math.min(Math.max(stateObj.scale*(e.deltaY<0?1.1:0.91),0.3),5);
+    redrawFn();
+  },{passive:false});
+  el.addEventListener('mousedown',function(e){ stateObj.drag=true; stateObj.lx=e.clientX; stateObj.ly=e.clientY; });
+  document.addEventListener('mousemove',function(e){
+    if(!stateObj.drag)return;
+    stateObj.offX+=(e.clientX-stateObj.lx); stateObj.offY+=(e.clientY-stateObj.ly);
+    stateObj.lx=e.clientX; stateObj.ly=e.clientY; redrawFn();
+  });
+  document.addEventListener('mouseup',function(){ stateObj.drag=false; });
+  el.addEventListener('mouseenter',function(){ _animHover=true; });
+  el.addEventListener('mouseleave',function(){ _animHover=false; el.style.cursor='grab'; tipHide(); });
+  el.addEventListener('mousemove',function(e){
+    var rect=this.getBoundingClientRect(), W=parseFloat(this.style.width)||1;
+    var sx=(e.clientX-rect.left)*(W/rect.width);
+    var sy=(e.clientY-rect.top)*(W/rect.height);
+    var tx=(sx-W/2-stateObj.offX)/stateObj.scale+W/2;
+    var ty=(sy-W/2-stateObj.offY)/stateObj.scale+W/2;
+    var dList=dotsGetter(), found=null;
+    for(var i=0;i<dList.length;i++){
+      if(Math.hypot(dList[i].x-tx,dList[i].y-ty)<dList[i].r+3){found=dList[i];break;}
+    }
+    if(found){
+      var p=found.p; var a=anos(p); el.style.cursor='pointer';
+      tipShow(e,p.nome,p.area||'',p.faixaCarreira||'',isNA(p.gestor)?'':p.gestor,a!==null?a:null);
+    }else{ el.style.cursor='grab'; tipHide(); }
+  });
+  el.addEventListener('click',function(e){
+    if(stateObj.drag)return;
+    var rect=this.getBoundingClientRect(), W=parseFloat(this.style.width)||1;
+    var sx=(e.clientX-rect.left)*(W/rect.width);
+    var sy=(e.clientY-rect.top)*(W/rect.height);
+    var tx=(sx-W/2-stateObj.offX)/stateObj.scale+W/2;
+    var ty=(sy-W/2-stateObj.offY)/stateObj.scale+W/2;
+    var dList=dotsGetter();
+    for(var i=0;i<dList.length;i++){
+      if(Math.hypot(dList[i].x-tx,dList[i].y-ty)<dList[i].r+3){openModal(dList[i].p);break;}
+    }
+  });
+}
+
+var tip=document.getElementById('tip');
+function tipShow(e,nome,area,faixa,gestor,a){
+  tip.innerHTML='<strong>'+nome+'</strong>'+(faixa?'<br>'+faixa:'')
+    +(area?'<br>📁 '+area:'')+(gestor?'<br>👤 '+gestor:'')
+    +(a!==null&&a!==undefined?'<br>🕐 '+a+' ano'+(a!=1?'s':'')+' de casa':'');
+  tip.classList.add('on'); tipMove(e);
+}
+function tipHide(){ tip.classList.remove('on'); }
+document.addEventListener('mousemove',tipMove);
+function tipMove(e){ if(!tip.classList.contains('on'))return; tip.style.left=(e.clientX+16)+'px'; tip.style.top=(e.clientY-8)+'px'; }
+
+function toggleTheme(){
+  var isDark=document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=isDark?'☀️':'🌙';
+  try{ localStorage.setItem('asbz_theme',isDark?'dark':'light'); }catch(e){}
+}
+function applyStoredTheme(){
+  try{
+    if(localStorage.getItem('asbz_theme')==='dark'){
+      document.body.classList.add('dark');
+      document.getElementById('themeBtn').textContent='☀️';
+    }
+  }catch(e){}
+}
+
+function init(){
+  applyStoredTheme();
+  updateToolbarH();
+  buildFaixaPills();
+  applyLayout();
+  setupCanvas('cc',cState,function(){ return dots; },drawCircle);
+  setupCanvas('cc-jur',eJur,function(){ return dotsJur; },drawEco);
+  setupCanvas('cc-adm',eAdm,function(){ return dotsAdm; },drawEco);
+  ra();
+  window.addEventListener('resize',function(){ updateToolbarH(); drawCircle(); if(curTab==='Eco')drawEco(); });
+  if(shouldAnimate()) startAnim();
+  checkBday();
+}
+init();
+</script>
+</body>
+</html>
+"
+
+VAR _html = _h1 & _h2 & _h3 & _h4 & _h5
+
+VAR _final = SUBSTITUTE(_html, "__DADOS__", _dados)
+
+RETURN _final
