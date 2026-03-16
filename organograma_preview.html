@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organograma /asbz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+  /asbz ORGANOGRAMA v4
+  ============================================================
+  ARQUITETURA DE DADOS (Power BI — HTML Content visual):
+  ─────────────────────────────────────────────────────────
+  Este HTML é usado como MEDIDA HTML no visual.
+  Os dados chegam via window.PBIJSON, que deve ser injetado
+  pela segunda medida (OrganogramaJSON) antes deste script.
+
+  Para usar com OUTRA FONTE DE DADOS (Excel, Google Sheets, etc.),
+  veja a seção "ADAPTADORES DE FONTE" mais abaixo no <script>.
+
+  ESTRUTURA DO JSON ESPERADO (array de objetos):
+  [
+    {
+      "nome":         "Nome Completo",       // string
+      "faixaCarreira":"Faixa Verde",         // ver FAIXAS abaixo
+      "setor":        "Jurídico",            // string
+      "area":         "AF/KLM",             // string
+      "gestor":       "Nome do Gestor",      // string | "N/A" | ""
+      "url":          "https://foto.jpg",    // string | ""
+      "sexo":         "M" | "F" | "",        // string
+      "anoEntrada":   2021                   // number | null
+    },
+    ...
+  ]
+
+  HIERARQUIA DE FAIXAS (centro = júnior → borda = sênior):
+  ─────────────────────────────────────────────────────────
+  JURÍDICO:
+    1. Faixa Branca        (Assistente Jurídico)
+    2. Faixa Amarela
+    3. Faixa Roxa
+    4. Faixa Verde
+    5. Faixa Azul
+    6. Faixa Marrom
+    7. Faixa Preta / Sócio Consultor
+
+  ADMINISTRATIVO:
+    1. Faixa Branca        (Operacional)
+    2. Operacional
+    3. Especialista
+    4. Tático
+    5. Estratégico
+    6. Consultores / Consultor / Consultora
+    7. Diretoria / Diretora / Diretor
+
+  DAX NECESSÁRIO (Power BI):
+  ─────────────────────────────────────────────────────────
+  Medida 1 (valor do visual): retorna este HTML completo
+  Medida 2 (OrganogramaJSON): retorna o JSON dos dados
+    → O visual injeta o JSON como window.PBIJSON antes de renderizar
+
+  ============================================================ -->
+
+<style>
+/* ── TOKENS DE DESIGN ─────────────────────────────────────────
+   Paleta alinhada com o logotipo /asbz:
+   Fundo claro neutro, superfície branca, vermelho #E8320A como accent
+   Tipografia DM Sans, topbar escura, bordas suaves
+   ──────────────────────────────────────────────────────────── */
+:root {
+  /* Superfícies */
+  --bg:      #F5F4F2;   /* fundo geral — quase branco, levemente quente */
+  --surface: #FFFFFF;   /* cards, toolbar */
+  --border:  #E8E5E0;   /* bordas sutis */
+
+  /* Tipografia */
+  --dark:    #1A1918;   /* texto principal, topbar */
+  --mid:     #5C5A58;   /* texto secundário */
+  --light:   #A09E9C;   /* placeholders, labels */
+  --gray:    #B0AEAC;   /* elementos decorativos */
+
+  /* Accent — vermelho /asbz */
+  --red:     #E8320A;
+  --red-dim: #C02A08;
+  --red-soft:#E8320A18;
+
+  /* Cores das faixas — Jurídico */
+  --c-preta:  #1a1a1a;
+  --c-marrom: #8B5E3C;
+  --c-azul:   #1D6FD8;
+  --c-verde:  #1A9E52;
+  --c-roxa:   #7C3FAF;
+  --c-amar:   #C08000;
+  --c-branca: #6B7280;
+
+  /* Cores das faixas — Administrativo */
+  --c-diretoria:   #1a1a1a;
+  --c-consultor:   #8B5E3C;
+  --c-estrategico: #1D6FD8;
+  --c-tatico:      #7C3FAF;
+  --c-especialista:#1A9E52;
+  --c-operacional: #C08000;
+}
+
+/* ── RESET ────────────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box }
+html, body { height:100%; overflow:hidden }
+body {
+  font-family:'DM Sans', sans-serif;
+  background:var(--bg);
+  color:var(--dark);
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── TOPBAR ───────────────────────────────────────────────── */
+.topbar {
+  height:54px;
+  flex-shrink:0;
+  background:var(--dark);
+  display:flex;
+  align-items:center;
+  padding:0 22px;
+  z-index:100;
+  border-bottom:2px solid var(--red);
+}
+/* Logo /asbz — barra cinza + nome vermelho */
+.brand {
+  display:flex;
+  align-items:center;
+  margin-right:32px;
+  flex-shrink:0;
+  gap:0;
+}
+.brand-slash {
+  font-size:22px;
+  font-weight:300;
+  color:var(--gray);
+  line-height:1;
+  letter-spacing:-2px;
+  margin-right:1px;
+}
+.brand-name {
+  font-size:21px;
+  font-weight:400;
+  color:var(--red);
+  letter-spacing:-.5px;
+  line-height:1;
+}
+.brand-sep {
+  width:1px;
+  height:22px;
+  background:rgba(255,255,255,.15);
+  margin:0 24px;
+  flex-shrink:0;
+}
+/* Abas de navegação */
+.vtabs { display:flex; height:100% }
+.vtab {
+  padding:0 18px;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.35);
+  cursor:pointer;
+  border-bottom:2.5px solid transparent;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  transition:all .18s;
+  white-space:nowrap;
+  margin-bottom:-2px;
+}
+.vtab:hover { color:rgba(255,255,255,.7) }
+.vtab.active { color:#fff; border-bottom-color:var(--red) }
+
+/* Lado direito da topbar */
+.topbar-right { margin-left:auto; display:flex; align-items:center; gap:10px }
+
+/* Contador de profissionais */
+.count-pill {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(232,50,10,.15);
+  color:var(--red);
+  border:1px solid rgba(232,50,10,.25);
+  font-size:11px;
+  font-weight:600;
+  padding:4px 12px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.count-pill .cp-total {
+  color:rgba(255,255,255,.3);
+  font-weight:400;
+  font-size:10px;
+}
+
+/* Alternador de layout */
+.layout-toggle {
+  display:flex;
+  background:rgba(255,255,255,.07);
+  border-radius:20px;
+  padding:3px;
+  gap:1px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.lt-btn {
+  padding:4px 11px;
+  border-radius:17px;
+  font-size:11px;
+  font-weight:600;
+  color:rgba(255,255,255,.35);
+  cursor:pointer;
+  transition:all .18s;
+}
+.lt-btn:hover { color:rgba(255,255,255,.7) }
+.lt-btn.active { background:var(--red); color:#fff }
+
+/* ── TOOLBAR / FILTROS ────────────────────────────────────── */
+.toolbar {
+  flex-shrink:0;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:10px 22px 9px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  z-index:50;
+}
+.cf-row, .sf-row {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.cf-label, .sf-label {
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  color:var(--light);
+  white-space:nowrap;
+  margin-right:2px;
+}
+.cf-sep { color:var(--border); font-size:13px; flex-shrink:0 }
+
+/* Selects em cascata */
+.cf-select {
+  appearance:none;
+  -webkit-appearance:none;
+  padding:5px 24px 5px 10px;
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  font-family:'DM Sans', sans-serif;
+  font-size:11px;
+  font-weight:500;
+  color:var(--dark);
+  background:var(--bg);
+  cursor:pointer;
+  outline:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5 4.5-5z' fill='%23A09E9C'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 8px center;
+  transition:border-color .18s;
+  min-width:105px;
+  max-width:160px;
+}
+.cf-select:focus { border-color:var(--red) }
+.cf-select.has-val { border-color:var(--red); color:var(--red); font-weight:600 }
+.cf-clear {
+  padding:5px 11px;
+  border-radius:20px;
+  border:1.5px solid var(--border);
+  background:transparent;
+  font-family:'DM Sans', sans-serif;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  color:var(--light);
+  cursor:pointer;
+  transition:all .18s;
+}
+.cf-clear:hover { border-color:var(--red); color:var(--red) }
+
+/* Pills de filtro (faixas, tempo, sexo) */
+.sf-pills { display:flex; gap:5px; flex-wrap:wrap }
+.sf-pill {
+  padding:4px 11px;
+  border-radius:20px;
+  border:1.5px solid var(--border);
+  background:var(--bg);
+  font-family:'DM Sans', sans-serif;
+  font-size:11px;
+  font-weight:500;
+  cursor:pointer;
+  color:var(--mid);
+  transition:all .15s;
+  user-select:none;
+}
+.sf-pill:hover { border-color:var(--mid) }
+.sf-pill.on { background:var(--dark); color:#fff; border-color:var(--dark) }
+/* Cores específicas por faixa quando ativa */
+.sf-pill.on.fp  { background:var(--c-preta);  border-color:var(--c-preta)  }
+.sf-pill.on.fmr { background:var(--c-marrom); border-color:var(--c-marrom) }
+.sf-pill.on.frx { background:var(--c-roxa);   border-color:var(--c-roxa)   }
+.sf-pill.on.faz { background:var(--c-azul);   border-color:var(--c-azul)   }
+.sf-pill.on.fvd { background:var(--c-verde);  border-color:var(--c-verde)  }
+.sf-pill.on.fbr { background:var(--c-branca); border-color:var(--c-branca) }
+.sf-pill.on.fam { background:var(--c-amar);   border-color:var(--c-amar)   }
+.sf-divider { width:1px; height:18px; background:var(--border); margin:0 3px; flex-shrink:0 }
+
+/* Campo de busca */
+.search-wrap { position:relative; margin-left:auto }
+.search-wrap::before {
+  content:'⌕';
+  position:absolute;
+  left:10px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:15px;
+  color:var(--light);
+  pointer-events:none;
+}
+.search {
+  padding:5px 12px 5px 28px;
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  font-family:'DM Sans', sans-serif;
+  font-size:11px;
+  color:var(--dark);
+  background:var(--bg);
+  outline:none;
+  width:165px;
+  transition:border-color .2s;
+}
+.search:focus { border-color:var(--red) }
+
+/* ── LAYOUT PRINCIPAL ─────────────────────────────────────── */
+.main { flex:1; overflow:hidden; display:flex; min-height:0 }
+.view { display:none; flex:1; min-width:0; overflow:hidden }
+.view.active { display:flex }
+
+/* Painel de cards */
+.split-cards { overflow-y:auto; padding:20px; transition:width .25s }
+
+/* Painel do ecossistema (círculo) */
+.split-circle {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border-left:1px solid var(--border);
+  padding:16px;
+  transition:width .25s;
+  position:relative; /* necessário para controles de zoom */
+}
+/* Controles de zoom do ecossistema */
+.eco-controls {
+  position:absolute;
+  bottom:16px;
+  right:16px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  z-index:10;
+}
+.eco-btn {
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  border:1.5px solid var(--border);
+  background:var(--surface);
+  color:var(--mid);
+  font-size:16px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .15s;
+  user-select:none;
+  font-weight:500;
+}
+.eco-btn:hover { border-color:var(--red); color:var(--red) }
+.eco-hint {
+  position:absolute;
+  bottom:16px;
+  left:16px;
+  font-size:9px;
+  color:var(--light);
+  line-height:1.5;
+}
+
+/* ── VISÃO HIERARQUIA ─────────────────────────────────────── */
+#viewHier { overflow-y:auto; padding:24px }
+.tree-wrap { min-width:680px; max-width:860px; margin:0 auto }
+
+/* ── CARDS POR FAIXA ──────────────────────────────────────── */
+.fblock { margin-bottom:22px; animation:fu .35s ease both }
+@keyframes fu { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.fheader {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 14px;
+  border-radius:9px;
+  margin-bottom:11px;
+  position:relative;
+  overflow:hidden;
+}
+.fheader::before { content:''; position:absolute; inset:0; opacity:.07; background:currentColor }
+.fdot { width:9px; height:9px; border-radius:50%; background:currentColor; flex-shrink:0 }
+.fname-lbl { font-weight:700; font-size:11px; letter-spacing:1px; text-transform:uppercase }
+.fqty { margin-left:auto; font-size:10px; font-weight:600; opacity:.6 }
+.grid { display:flex; flex-wrap:wrap; gap:10px; padding-left:3px }
+
+/* Card individual */
+.card {
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:13px 10px 10px;
+  width:108px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  transition:all .2s;
+  position:relative;
+  overflow:hidden;
+  cursor:default;
+}
+.card::after {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:3px;
+  background:var(--fc, #ccc);
+  border-radius:12px 12px 0 0;
+}
+.card:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,.09); border-color:var(--fc,#ccc) }
+.c-photo, .c-init { width:52px; height:52px; border-radius:50%; flex-shrink:0 }
+.c-photo { object-fit:cover; border:2.5px solid var(--fc,#ddd); background:var(--bg) }
+.c-init {
+  background:linear-gradient(135deg,#ece8e1,#d5cfc5);
+  border:2.5px solid var(--fc,#ddd);
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px; font-weight:700; color:var(--mid);
+}
+.c-name  { font-size:10.5px; font-weight:600; text-align:center; line-height:1.35 }
+.c-area  { font-size:9.5px; color:var(--light); text-align:center; line-height:1.3 }
+.c-gest  {
+  font-size:9.5px; color:var(--light);
+  padding:2px 6px; background:var(--bg);
+  border-radius:4px; width:100%;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;
+}
+
+/* ── ÁRVORE HIERÁRQUICA ───────────────────────────────────── */
+.tree-card {
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  padding:8px 13px; margin:3px 0;
+  transition:all .18s;
+  position:relative; overflow:hidden; cursor:default;
+}
+.tree-card::before {
+  content:''; position:absolute;
+  left:0; top:0; bottom:0; width:3px;
+  background:var(--fc,#ccc);
+  border-radius:10px 0 0 10px;
+}
+.tree-card:hover { box-shadow:0 4px 14px rgba(0,0,0,.08); transform:translateX(2px) }
+.tc-photo, .tc-init { width:33px; height:33px; border-radius:50%; flex-shrink:0 }
+.tc-photo { object-fit:cover; border:2px solid var(--fc,#ddd); background:var(--bg) }
+.tc-init {
+  background:linear-gradient(135deg,#ece8e1,#d5cfc5);
+  border:2px solid var(--fc,#ddd);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:var(--mid);
+}
+.tc-info { display:flex; flex-direction:column; gap:1px; flex:1; min-width:0 }
+.tc-name { font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tc-sub  { font-size:10px; color:var(--light) }
+.tc-badge { margin-left:auto; font-size:10px; font-weight:600; padding:2px 8px; border-radius:10px; white-space:nowrap; flex-shrink:0 }
+.tc-arrow { margin-left:5px; font-size:11px; color:var(--border); cursor:pointer; transition:.18s; flex-shrink:0; padding:3px 5px; user-select:none }
+.tc-arrow:hover { color:var(--red) }
+
+/* ── LEGENDA DO ECOSSISTEMA ───────────────────────────────── */
+.circle-legend { display:flex; flex-wrap:wrap; gap:7px 14px; justify-content:center; margin-top:14px }
+.leg-item { display:flex; align-items:center; gap:5px; font-size:10px; font-weight:600; color:var(--mid) }
+.leg-dot  { width:8px; height:8px; border-radius:50%; flex-shrink:0 }
+
+/* ── TOOLTIP ──────────────────────────────────────────────── */
+.tip {
+  display:none;
+  position:fixed;
+  background:var(--dark);
+  color:#fff;
+  padding:9px 13px;
+  border-radius:9px;
+  font-size:11px;
+  line-height:1.7;
+  z-index:9999;
+  max-width:220px;
+  pointer-events:none;
+  box-shadow:0 4px 20px rgba(0,0,0,.25);
+  border-left:2px solid var(--red);
+}
+.tip.on { display:block }
+.tip strong { font-size:12px; display:block; margin-bottom:1px }
+
+/* ── ESTADOS VAZIOS ───────────────────────────────────────── */
+.empty { text-align:center; padding:60px; color:var(--light); font-size:13px }
+.loading-msg {
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  height:100%; gap:14px;
+  color:var(--light); font-size:13px; text-align:center; padding:40px;
+}
+.loading-msg .icon { font-size:36px; opacity:.4 }
+.loading-msg strong { color:var(--mid); font-size:15px }
+
+/* Scrollbars customizados */
+::-webkit-scrollbar { width:5px; height:5px }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px }
+::-webkit-scrollbar-track { background:transparent }
+
+/* Canvas do ecossistema — cursor interativo */
+#cc { cursor:grab }
+#cc:active { cursor:grabbing }
+#cc-adm { cursor:grab }
+#cc-adm:active { cursor:grabbing }
+</style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ════════════════════════════════════════════ -->
+<nav class="topbar">
+  <!-- Logo /asbz -->
+  <div class="brand">
+    <span class="brand-slash">/</span>
+    <span class="brand-name">asbz</span>
+  </div>
+  <div class="brand-sep"></div>
+
+  <!-- Abas de navegação -->
+  <div class="vtabs">
+    <div class="vtab active" onclick="setTab('Split',this)">⊞ Visão Geral</div>
+    <div class="vtab"        onclick="setTab('Eco',this)">🌐 Ecossistema</div>
+    <div class="vtab"        onclick="setTab('Hier',this)">🌿 Hierarquia</div>
+  </div>
+
+  <div class="topbar-right">
+    <!-- Alternador de layout (só na aba Split) -->
+    <div class="layout-toggle" id="ltg">
+      <div class="lt-btn active" onclick="setLayout('both',this)">⊞ Ambos</div>
+      <div class="lt-btn"        onclick="setLayout('cards',this)">🪪 Cards</div>
+      <div class="lt-btn"        onclick="setLayout('circle',this)">🔵 Círculo</div>
+    </div>
+
+    <!-- Contador: X filtrados / Y total -->
+    <div class="count-pill" id="cp">
+      <span id="cp-filtered">—</span>
+      <span class="cp-total" id="cp-total"></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ TOOLBAR / FILTROS ════════════════════════════════ -->
+<div class="toolbar">
+  <!-- Linha 1: filtros em cascata -->
+  <div class="cf-row">
+    <span class="cf-label">Filtrar</span>
+    <select class="cf-select" id="cfS" onchange="cascade('setor')"><option value="">Setor</option></select>
+    <span class="cf-sep">›</span>
+    <select class="cf-select" id="cfA" onchange="cascade('area')"><option value="">Área</option></select>
+    <span class="cf-sep">›</span>
+    <select class="cf-select" id="cfG" onchange="cascade('gestor')"><option value="">Gestor</option></select>
+    <span class="cf-sep">›</span>
+    <select class="cf-select" id="cfP" onchange="ra()"><option value="">Profissional</option></select>
+    <button class="cf-clear" onclick="clearF()">✕ Limpar</button>
+  </div>
+
+  <!-- Linha 2: pills de faixa, tempo, sexo + busca -->
+  <div class="sf-row">
+    <span class="sf-label">Faixa</span>
+    <div class="sf-pills" id="fpills"></div>
+    <div class="sf-divider"></div>
+    <span class="sf-label">Tempo</span>
+    <div class="sf-pills">
+      <div class="sf-pill" data-t="0-1"  onclick="tg(this,'tempo')">‹ 1 ano</div>
+      <div class="sf-pill" data-t="1-3"  onclick="tg(this,'tempo')">1–3 anos</div>
+      <div class="sf-pill" data-t="3-5"  onclick="tg(this,'tempo')">3–5 anos</div>
+      <div class="sf-pill" data-t="5+"   onclick="tg(this,'tempo')">5+ anos</div>
+    </div>
+    <div class="sf-divider"></div>
+    <span class="sf-label">Sexo</span>
+    <div class="sf-pills">
+      <div class="sf-pill" data-s="M" onclick="tg(this,'sexo')">♂ Masc.</div>
+      <div class="sf-pill" data-s="F" onclick="tg(this,'sexo')">♀ Fem.</div>
+    </div>
+    <div class="search-wrap">
+      <input class="search" id="sq" type="text" placeholder="Buscar..." oninput="ra()">
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ÁREA PRINCIPAL ════════════════════════════════════ -->
+<div class="main">
+
+  <!-- ABA: Visão Geral (cards + círculo) -->
+  <div class="view active" id="viewSplit">
+    <div class="split-cards" id="cardsPane"></div>
+    <div class="split-circle" id="circlePane">
+      <canvas id="cc"></canvas>
+      <div class="circle-legend" id="cleg"></div>
+      <!-- Controles de zoom/pan -->
+      <div class="eco-controls">
+        <div class="eco-btn" onclick="zoomCircle(1.2)" title="Zoom in">+</div>
+        <div class="eco-btn" onclick="zoomCircle(0.83)" title="Zoom out">−</div>
+        <div class="eco-btn" onclick="resetCircle()" title="Resetar" style="font-size:12px">⌂</div>
+      </div>
+      <div class="eco-hint">Scroll = zoom · Arrastar = pan</div>
+    </div>
+  </div>
+
+  <!-- ABA: Ecossistema (dois círculos lado a lado) -->
+  <div class="view" id="viewEco" style="gap:0">
+    <!-- Jurídico -->
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow:hidden;position:relative">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--light);margin-bottom:8px">Jurídico</div>
+      <canvas id="cc-jur"></canvas>
+      <div class="circle-legend" id="cleg-jur"></div>
+      <div class="eco-controls">
+        <div class="eco-btn" onclick="zoomEco('jur',1.2)">+</div>
+        <div class="eco-btn" onclick="zoomEco('jur',0.83)">−</div>
+        <div class="eco-btn" onclick="resetEco('jur')" style="font-size:12px">⌂</div>
+      </div>
+      <div class="eco-hint">Scroll = zoom · Arrastar = pan</div>
+    </div>
+    <!-- Divisor -->
+    <div style="width:1px;background:var(--border);flex-shrink:0"></div>
+    <!-- Administrativo -->
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow:hidden;position:relative">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--light);margin-bottom:8px">Administrativo</div>
+      <canvas id="cc-adm"></canvas>
+      <div class="circle-legend" id="cleg-adm"></div>
+      <div class="eco-controls">
+        <div class="eco-btn" onclick="zoomEco('adm',1.2)">+</div>
+        <div class="eco-btn" onclick="zoomEco('adm',0.83)">−</div>
+        <div class="eco-btn" onclick="resetEco('adm')" style="font-size:12px">⌂</div>
+      </div>
+      <div class="eco-hint">Scroll = zoom · Arrastar = pan</div>
+    </div>
+  </div>
+
+  <!-- ABA: Hierarquia (árvore) -->
+  <div class="view" id="viewHier">
+    <div class="tree-wrap" id="tw"></div>
+  </div>
+</div>
+
+<!-- Tooltip global -->
+<div class="tip" id="tip"></div>
+
+<!-- ═══ SCRIPT ════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ============================================================
+   ADAPTADORES DE FONTE DE DADOS
+   ============================================================
+   Para trocar a origem dos dados, modifique APENAS a função
+   "carregarDados()" abaixo. O restante do sistema usa a
+   variável global DADOS[] independentemente da fonte.
+
+   OPÇÃO A — Power BI (padrão atual):
+     Os dados chegam via window.PBIJSON, injetado pela medida
+     OrganogramaJSON antes deste HTML ser renderizado.
+
+   OPÇÃO B — JSON estático / mock (desenvolvimento):
+     Descomente o bloco "DADOS_MOCK" e comente o bloco Power BI.
+
+   OPÇÃO C — Excel via SheetJS (futuro):
+     Use fetch() para buscar o arquivo e parse com SheetJS.
+
+   OPÇÃO D — Google Sheets (futuro):
+     Use a URL de publicação da planilha como CSV e parse com
+     Papa.parse ou fetch manual.
+   ============================================================ */
+
+const ANO = new Date().getFullYear();
+
+// Variável global de dados — preenchida por carregarDados()
+let DADOS = [];
+
+function carregarDados() {
+  /* ── OPÇÃO A: Power BI ──────────────────────────────────
+     O visual HTML Content do Daniel Marsh-Patrick injeta
+     os valores das medidas em window antes de renderizar.
+     A medida OrganogramaJSON deve estar configurada no visual
+     e seu valor fica acessível como window.PBIJSON.
+     ──────────────────────────────────────────────────────── */
+  if (typeof window.PBIJSON !== 'undefined' && window.PBIJSON) {
+    try {
+      const raw = typeof window.PBIJSON === 'string'
+        ? JSON.parse(window.PBIJSON)
+        : window.PBIJSON;
+      DADOS = normalizarDados(raw);
+      return true;
+    } catch(e) {
+      console.warn('[asbz] Falha ao parsear window.PBIJSON:', e);
+    }
+  }
+
+  /* ── OPÇÃO B: Dados mockados (fallback / desenvolvimento) ──
+     Útil para testar o HTML fora do Power BI.
+     Em produção, esta lista não será usada se PBIJSON existir.
+     ──────────────────────────────────────────────────────── */
+  DADOS = normalizarDados([
+    {nome:"Guilherme Amaral",    faixaCarreira:"Faixa Preta",   setor:"Jurídico",       area:"AF/KLM",     gestor:"N/A",              url:"", sexo:"M", anoEntrada:2010},
+    {nome:"Fernando Silva",      faixaCarreira:"Diretoria",     setor:"Administrativo", area:"Geral",      gestor:"N/A",              url:"", sexo:"M", anoEntrada:2011},
+    {nome:"Renan Melo",          faixaCarreira:"Faixa Marrom",  setor:"Jurídico",       area:"AF/KLM",     gestor:"Guilherme Amaral", url:"", sexo:"M", anoEntrada:2015},
+    {nome:"Andressa Marçola",    faixaCarreira:"Faixa Marrom",  setor:"Jurídico",       area:"AF/KLM",     gestor:"Guilherme Amaral", url:"", sexo:"F", anoEntrada:2016},
+    {nome:"Patricia Souza",      faixaCarreira:"Estratégico",   setor:"Administrativo", area:"Geral",      gestor:"Fernando Silva",   url:"", sexo:"F", anoEntrada:2017},
+    {nome:"Beatriz Giacomini",   faixaCarreira:"Especialista",  setor:"Administrativo", area:"Geral",      gestor:"Fernando Silva",   url:"", sexo:"F", anoEntrada:2018},
+    {nome:"Júlia Bigélli",       faixaCarreira:"Faixa Verde",   setor:"Jurídico",       area:"AF/KLM",     gestor:"Renan Melo",       url:"", sexo:"F", anoEntrada:2019},
+    {nome:"Thais Hajaje",        faixaCarreira:"Faixa Verde",   setor:"Jurídico",       area:"Tributário", gestor:"Renan Melo",       url:"", sexo:"F", anoEntrada:2019},
+    {nome:"Carlos Mendes",       faixaCarreira:"Tático",        setor:"Administrativo", area:"Geral",      gestor:"Beatriz Giacomini",url:"", sexo:"M", anoEntrada:2020},
+    {nome:"Camylli Carvalho",    faixaCarreira:"Operacional",   setor:"Administrativo", area:"Geral",      gestor:"Beatriz Giacomini",url:"", sexo:"F", anoEntrada:2021},
+    {nome:"Luan Santos",         faixaCarreira:"Faixa Branca",  setor:"Jurídico",       area:"AF/KLM",     gestor:"Andressa Marçola", url:"", sexo:"M", anoEntrada:2021},
+    {nome:"Brenda Louro",        faixaCarreira:"Faixa Amarela", setor:"Jurídico",       area:"AF/KLM",     gestor:"Andressa Marçola", url:"", sexo:"F", anoEntrada:2022},
+    {nome:"Eduarda Lacerda",     faixaCarreira:"Faixa Amarela", setor:"Jurídico",       area:"Tributário", gestor:"Andressa Marçola", url:"", sexo:"F", anoEntrada:2022},
+    {nome:"Isabela Kozemekin",   faixaCarreira:"Operacional",   setor:"Administrativo", area:"Geral",      gestor:"Beatriz Giacomini",url:"", sexo:"F", anoEntrada:2023},
+    {nome:"Kathleen Vargas",     faixaCarreira:"Faixa Amarela", setor:"Jurídico",       area:"AF/KLM",     gestor:"Renan Melo",       url:"", sexo:"F", anoEntrada:2023},
+    {nome:"Leticia Morelli",     faixaCarreira:"Faixa Amarela", setor:"Jurídico",       area:"AF/KLM",     gestor:"Renan Melo",       url:"", sexo:"F", anoEntrada:2023},
+    {nome:"Leticia Sato",        faixaCarreira:"Operacional",   setor:"Administrativo", area:"Geral",      gestor:"Patricia Souza",   url:"", sexo:"F", anoEntrada:2024},
+    {nome:"Marina Amaral",       faixaCarreira:"Faixa Amarela", setor:"Jurídico",       area:"Tributário", gestor:"Júlia Bigélli",    url:"", sexo:"F", anoEntrada:2024},
+    {nome:"Ramon Assencio",      faixaCarreira:"Faixa Amarela", setor:"Jurídico",       area:"AF/KLM",     gestor:"Andressa Marçola", url:"", sexo:"M", anoEntrada:2024},
+  ]);
+  return true;
+}
+
+/* ── NORMALIZAÇÃO DOS DADOS ────────────────────────────────
+   Garante tipos corretos independente da fonte.
+   anoEntrada aceita string ou number.
+   ─────────────────────────────────────────────────────────── */
+function normalizarDados(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.map(d => ({
+    nome:          (d.nome         || '').trim(),
+    faixaCarreira: (d.faixaCarreira|| '').trim(),
+    setor:         (d.setor        || '').trim(),
+    area:          (d.area         || '').trim(),
+    gestor:        (d.gestor       || '').trim(),
+    url:           (d.url          || '').trim(),
+    sexo:          (d.sexo         || '').trim().toUpperCase(),
+    anoEntrada:    d.anoEntrada ? parseInt(d.anoEntrada) : null,
+  }));
+}
+
+/* ============================================================
+   CONFIGURAÇÃO DE FAIXAS
+   ============================================================
+   Ordem: do centro (júnior) → borda (sênior) no ecossistema.
+
+   JURÍDICO — anéis concentricos:
+     [0] Faixa Branca   → Assistente / júnior
+     [1] Faixa Amarela
+     [2] Faixa Roxa
+     [3] Faixa Verde
+     [4] Faixa Azul
+     [5] Faixa Marrom
+     [6] Faixa Preta    → Sócio / sênior
+
+   ADMINISTRATIVO — anéis concêntricos:
+     [0] Faixa Branca / Operacional
+     [1] Operacional
+     [2] Especialista
+     [3] Tático
+     [4] Estratégico
+     [5] Consultores / Consultor / Consultora
+     [6] Diretoria / Diretora / Diretor
+   ============================================================ */
+
+// Faixas do setor Jurídico (centro → borda = júnior → sênior)
+const FAIXAS_JUR = [
+  { k:'Faixa Branca',  l:'Faixa Branca',          c:'#6B7280', cls:'fbr' },
+  { k:'Faixa Amarela', l:'Faixa Amarela',          c:'#C08000', cls:'fam' },
+  { k:'Faixa Roxa',    l:'Faixa Roxa',             c:'#7C3FAF', cls:'frx' },
+  { k:'Faixa Verde',   l:'Faixa Verde',            c:'#1A9E52', cls:'fvd' },
+  { k:'Faixa Azul',    l:'Faixa Azul',             c:'#1D6FD8', cls:'faz' },
+  { k:'Faixa Marrom',  l:'Faixa Marrom',           c:'#8B5E3C', cls:'fmr' },
+  { k:'Faixa Preta',   l:'Faixa Preta — Sócios',   c:'#1a1a1a', cls:'fp'  },
+  { k:'Sócio Consultor',l:'Sócio Consultor',       c:'#1a1a1a', cls:'fp'  },
+];
+
+// Faixas do setor Administrativo (centro → borda = júnior → sênior)
+const FAIXAS_ADM = [
+  { k:'Faixa Branca',  l:'Faixa Branca',           c:'#6B7280', cls:'fbr' },
+  { k:'Operacional',   l:'Operacional',             c:'#C08000', cls:'fam' },
+  { k:'Especialista',  l:'Especialista',            c:'#1A9E52', cls:'fvd' },
+  { k:'Tático',        l:'Tático',                  c:'#7C3FAF', cls:'frx' },
+  { k:'Estratégico',   l:'Estratégico',             c:'#1D6FD8', cls:'faz' },
+  { k:'Consultores',   l:'Consultores',             c:'#8B5E3C', cls:'fmr' },
+  { k:'Consultor',     l:'Consultor',               c:'#8B5E3C', cls:'fmr' },
+  { k:'Consultora',    l:'Consultora',              c:'#8B5E3C', cls:'fmr' },
+  { k:'Diretoria',     l:'Diretoria',               c:'#1a1a1a', cls:'fp'  },
+  { k:'Diretora',      l:'Diretora',                c:'#1a1a1a', cls:'fp'  },
+  { k:'Diretor',       l:'Diretor',                 c:'#1a1a1a', cls:'fp'  },
+];
+
+// Lista unificada para cards e filtros (ordem de exibição nos cards)
+const FAIXAS = [
+  { k:'Faixa Preta',   l:'Faixa Preta — Sócios',   c:'#1a1a1a', cls:'fp'  },
+  { k:'Sócio Consultor',l:'Sócio Consultor',        c:'#1a1a1a', cls:'fp'  },
+  { k:'Diretoria',     l:'Diretoria',               c:'#1a1a1a', cls:'fp'  },
+  { k:'Diretora',      l:'Diretora',                c:'#1a1a1a', cls:'fp'  },
+  { k:'Diretor',       l:'Diretor',                 c:'#1a1a1a', cls:'fp'  },
+  { k:'Faixa Marrom',  l:'Faixa Marrom',            c:'#8B5E3C', cls:'fmr' },
+  { k:'Consultores',   l:'Consultores',             c:'#8B5E3C', cls:'fmr' },
+  { k:'Consultor',     l:'Consultor',               c:'#8B5E3C', cls:'fmr' },
+  { k:'Consultora',    l:'Consultora',              c:'#8B5E3C', cls:'fmr' },
+  { k:'Faixa Azul',    l:'Faixa Azul',              c:'#1D6FD8', cls:'faz' },
+  { k:'Estratégico',   l:'Estratégico',             c:'#1D6FD8', cls:'faz' },
+  { k:'Faixa Verde',   l:'Faixa Verde',             c:'#1A9E52', cls:'fvd' },
+  { k:'Especialista',  l:'Especialista',            c:'#1A9E52', cls:'fvd' },
+  { k:'Faixa Roxa',    l:'Faixa Roxa',              c:'#7C3FAF', cls:'frx' },
+  { k:'Tático',        l:'Tático',                  c:'#7C3FAF', cls:'frx' },
+  { k:'Faixa Branca',  l:'Faixa Branca',            c:'#6B7280', cls:'fbr' },
+  { k:'Faixa Amarela', l:'Faixa Amarela',           c:'#C08000', cls:'fam' },
+  { k:'Operacional',   l:'Operacional',             c:'#C08000', cls:'fam' },
+];
+
+// Mapa rápido nome→cor
+const COR = Object.fromEntries(FAIXAS.map(f => [f.k, f.c]));
+
+/* ── ESTADO GLOBAL ──────────────────────────────────────── */
+let curTab    = 'Split';
+let curLayout = 'both';
+let aFaixas   = new Set();   // filtro de faixas ativas
+let aTempos   = new Set();   // filtro de tempo de casa
+let aSexos    = new Set();   // filtro de sexo
+let collapsed = new Set();   // nós colapsados na árvore
+
+/* ── HELPERS ────────────────────────────────────────────── */
+const isNA   = v => !v || ['n/a','na','','null','undefined'].includes((v+'').trim().toLowerCase());
+const ini2   = n => { const p=(n||'').trim().split(' '); return (p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase(); };
+const safe   = s => (s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+const fCor   = p => COR[p.faixaCarreira] || '#999';
+const anos   = p => p.anoEntrada ? ANO - p.anoEntrada : null;
+
+/* ── FILTRO PRINCIPAL ───────────────────────────────────── */
+function filtered() {
+  if (!DADOS.length) return [];
+  const setor = document.getElementById('cfS').value;
+  const area  = document.getElementById('cfA').value;
+  const gest  = document.getElementById('cfG').value;
+  const prof  = document.getElementById('cfP').value;
+  const q     = (document.getElementById('sq').value || '').toLowerCase().trim();
+
+  return DADOS.filter(d => {
+    if (setor && d.setor !== setor) return false;
+    if (area  && d.area  !== area)  return false;
+    if (gest  && (isNA(d.gestor) || d.gestor !== gest)) return false;
+    if (prof  && d.nome  !== prof)  return false;
+    if (aFaixas.size && !aFaixas.has(d.faixaCarreira)) return false;
+    if (aSexos.size  && !aSexos.has(d.sexo)) return false;
+    if (aTempos.size) {
+      const a = anos(d); if (a === null) return false;
+      let m = false;
+      for (const t of aTempos) {
+        if (t==='0-1' && a<1)       m = true;
+        if (t==='1-3' && a>=1&&a<3) m = true;
+        if (t==='3-5' && a>=3&&a<5) m = true;
+        if (t==='5+'  && a>=5)      m = true;
+      }
+      if (!m) return false;
+    }
+    if (q && !d.nome.toLowerCase().includes(q) && !(d.area||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+/* ── CASCADE FILTERS ────────────────────────────────────── */
+function fill(id, opts, cur, label) {
+  document.getElementById(id).innerHTML =
+    `<option value="">${label}</option>` +
+    opts.map(o => `<option value="${safe(o)}"${o===cur?' selected':''}>${o}</option>`).join('');
+  document.getElementById(id).classList.toggle('has-val', !!cur);
+}
+
+function buildCascade() {
+  if (!DADOS.length) return;
+  const s = document.getElementById('cfS').value;
+  const a = document.getElementById('cfA').value;
+  const g = document.getElementById('cfG').value;
+  const p = document.getElementById('cfP').value;
+  const aScope = s ? DADOS.filter(d => d.setor === s) : DADOS;
+  const gScope = a ? aScope.filter(d => d.area === a) : aScope;
+  const pScope = g ? gScope.filter(d => !isNA(d.gestor) && d.gestor === g) : gScope;
+  fill('cfS', [...new Set(DADOS.map(d=>d.setor).filter(Boolean))].sort(), s, 'Setor');
+  fill('cfA', [...new Set(aScope.map(d=>d.area).filter(Boolean))].sort(), a, 'Área');
+  fill('cfG', [...new Set(gScope.map(d=>d.gestor).filter(v=>!isNA(v)))].sort(), g, 'Gestor');
+  fill('cfP', [...new Set(pScope.map(d=>d.nome).filter(Boolean))].sort(), p, 'Profissional');
+}
+
+function cascade(lvl) {
+  if (lvl==='setor') { document.getElementById('cfA').value=''; document.getElementById('cfG').value=''; document.getElementById('cfP').value=''; }
+  if (lvl==='area')  { document.getElementById('cfG').value=''; document.getElementById('cfP').value=''; }
+  if (lvl==='gestor'){ document.getElementById('cfP').value=''; }
+  buildCascade(); ra();
+}
+
+function clearF() {
+  ['cfS','cfA','cfG','cfP'].forEach(id => document.getElementById(id).value='');
+  buildCascade(); ra();
+}
+
+/* ── PILLS ──────────────────────────────────────────────── */
+function buildFaixaPills() {
+  // Mostra apenas faixas que existem nos dados atuais
+  const faixasPresentes = new Set(DADOS.map(d => d.faixaCarreira));
+  const pillsFaixas = FAIXAS.filter(f => faixasPresentes.has(f.k));
+  document.getElementById('fpills').innerHTML = pillsFaixas.map(fc =>
+    `<div class="sf-pill ${fc.cls}${aFaixas.has(fc.k)?' on':''}" onclick="togFaixa('${fc.k}')">${fc.k.replace('Faixa ','')}</div>`
+  ).join('');
+}
+
+function togFaixa(k) { aFaixas.has(k) ? aFaixas.delete(k) : aFaixas.add(k); buildFaixaPills(); ra(); }
+
+function tg(el, type) {
+  const key = type==='tempo' ? el.dataset.t : el.dataset.s;
+  const set  = type==='tempo' ? aTempos : aSexos;
+  set.has(key) ? set.delete(key) : set.add(key);
+  el.classList.toggle('on', set.has(key));
+  ra();
+}
+
+/* ── TABS & LAYOUT ──────────────────────────────────────── */
+function setTab(name, el) {
+  curTab = name;
+  document.querySelectorAll('.vtab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view'+name).classList.add('active');
+  document.getElementById('ltg').style.display = name==='Split' ? 'flex' : 'none';
+  if (name==='Split') { applyLayout(); setTimeout(drawCircle, 60); }
+  if (name==='Eco')   { setTimeout(drawEco, 60); }
+  ra();
+}
+
+function setLayout(l, el) {
+  curLayout = l;
+  document.querySelectorAll('.lt-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  applyLayout();
+}
+
+function applyLayout() {
+  const cp = document.getElementById('cardsPane');
+  const ci = document.getElementById('circlePane');
+  if (curLayout==='both')   { cp.style.display=''; ci.style.display=''; cp.style.width='57%'; ci.style.width='43%'; }
+  if (curLayout==='cards')  { cp.style.display=''; ci.style.display='none'; cp.style.width='100%'; }
+  if (curLayout==='circle') { cp.style.display='none'; ci.style.display=''; ci.style.width='100%'; }
+  setTimeout(drawCircle, 60);
+}
+
+/* ── RENDER ALL ─────────────────────────────────────────── */
+function ra() {
+  const f = filtered();
+  const total = DADOS.length;
+  // Contador: "42 prof." ou "12 / 42 prof." quando filtrado
+  const isFiltered = f.length !== total;
+  document.getElementById('cp-filtered').textContent = f.length + ' prof.';
+  document.getElementById('cp-total').textContent = isFiltered ? '/ ' + total + ' total' : '';
+  renderCards(f);
+  if (curTab==='Hier') renderTree(f);
+  if (curTab==='Eco')  drawEco();
+  if (curTab==='Split' || curLayout!=='cards') drawCircle();
+}
+
+/* ═══ CARDS ══════════════════════════════════════════════ */
+function renderCards(f) {
+  const c = document.getElementById('cardsPane');
+  if (!f.length) { c.innerHTML=`<div class="empty">Nenhum profissional encontrado.</div>`; return; }
+  const by = {};
+  FAIXAS.forEach(x => by[x.k] = []);
+  f.forEach(p => { const k=p.faixaCarreira||'Sem faixa'; if(!by[k]) by[k]=[]; by[k].push(p); });
+  c.innerHTML = FAIXAS.map((fc, i) => {
+    const ps = by[fc.k]; if (!ps||!ps.length) return '';
+    return `<div class="fblock" style="animation-delay:${i*.05}s">
+      <div class="fheader" style="color:${fc.c}">
+        <div class="fdot"></div>
+        <span class="fname-lbl">${fc.l}</span>
+        <span class="fqty">${ps.length} pessoa${ps.length!==1?'s':''}</span>
+      </div>
+      <div class="grid">${ps.map(p => {
+        const cor = fCor(p); const a = anos(p);
+        const foto = p.url
+          ? `<img class="c-photo" src="${p.url}" style="--fc:${cor}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="c-init" style="display:none;--fc:${cor}">${ini2(p.nome)}</div>`
+          : `<div class="c-init" style="--fc:${cor}">${ini2(p.nome)}</div>`;
+        return `<div class="card" style="--fc:${cor}"
+          onmouseenter="st(event,'${safe(p.nome)}','${safe(p.area||'')}','${safe(p.faixaCarreira||'')}','${safe(isNA(p.gestor)?'':p.gestor)}','${p.sexo||''}','${a!==null?a:''}')"
+          onmouseleave="ht()">
+          ${foto}
+          <div class="c-name">${p.nome}</div>
+          ${p.area?`<div class="c-area">${p.setor?p.setor+' · ':''}${p.area}</div>`:''}
+          ${!isNA(p.gestor)?`<div class="c-gest">↑ ${p.gestor.split(' ')[0]}</div>`:''}
+        </div>`;
+      }).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══ ÁRVORE HIERÁRQUICA ════════════════════════════════ */
+function renderTree(f) {
+  const wrap = document.getElementById('tw');
+  if (!f.length) { wrap.innerHTML=`<div class="empty">Nenhum profissional encontrado.</div>`; return; }
+  const byName = {}; f.forEach(p => byName[p.nome] = p);
+  const ch = {}; f.forEach(p => ch[p.nome] = []);
+  const roots = [];
+  f.forEach(p => {
+    const g = isNA(p.gestor) ? null : p.gestor;
+    if (!g || !byName[g]) roots.push(p.nome);
+    else { if (!ch[g]) ch[g]=[]; ch[g].push(p.nome); }
+  });
+
+  function node(nome, depth, isLast, pLines) {
+    const p = byName[nome]; if (!p) return '';
+    const cor = fCor(p); const kids = ch[nome]||[]; const isCol = collapsed.has(nome);
+    let pre = '';
+    if (depth > 0) {
+      for (let i=0; i<depth-1; i++)
+        pre += `<div style="width:30px;flex-shrink:0;position:relative">${pLines[i]?`<div style="position:absolute;left:15px;top:0;bottom:0;width:1.5px;background:var(--border)"></div>`:''}</div>`;
+      pre += `<div style="width:30px;flex-shrink:0;position:relative">
+        <div style="position:absolute;left:15px;top:0;height:52%;width:1.5px;background:var(--border)"></div>
+        <div style="position:absolute;left:15px;top:52%;width:15px;height:1.5px;background:var(--border)"></div>
+        ${!isLast?`<div style="position:absolute;left:15px;top:52%;bottom:0;width:1.5px;background:var(--border)"></div>`:''}
+      </div>`;
+    }
+    const a = anos(p); const aStr = a!==null ? ` · ${a}a` : '';
+    return `<div>
+      <div style="display:flex;align-items:center">
+        ${pre}
+        <div class="tree-card" style="--fc:${cor};flex:1;max-width:500px"
+          onmouseenter="st(event,'${safe(p.nome)}','${safe(p.area||'')}','${safe(p.faixaCarreira||'')}','${safe(isNA(p.gestor)?'':p.gestor)}','${p.sexo||''}','${a!==null?a:''}')"
+          onmouseleave="ht()">
+          ${p.url?`<img class="tc-photo" src="${p.url}" style="--fc:${cor}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="tc-init" style="display:none;--fc:${cor}">${ini2(p.nome)}</div>`:`<div class="tc-init" style="--fc:${cor}">${ini2(p.nome)}</div>`}
+          <div class="tc-info">
+            <div class="tc-name">${p.nome}</div>
+            <div class="tc-sub">${p.faixaCarreira||''}${p.area?' · '+p.area:''}${aStr}</div>
+          </div>
+          ${kids.length?`<div class="tc-badge" style="background:${cor}18;color:${cor}">${kids.length} ▾</div>`:''}
+          ${kids.length?`<div class="tc-arrow" onclick="event.stopPropagation();togN('${safe(nome)}')">${isCol?'▶':'▼'}</div>`:''}
+        </div>
+      </div>
+      ${(!isCol&&kids.length)?kids.map((k,i)=>node(k,depth+1,i===kids.length-1,[...pLines,!isLast])).join(''):''}
+    </div>`;
+  }
+  wrap.innerHTML = `<div>${roots.map((r,i)=>node(r,0,i===roots.length-1,[])).join('')}</div>`;
+}
+
+function togN(n) { collapsed.has(n)?collapsed.delete(n):collapsed.add(n); renderTree(filtered()); }
+
+/* ═══ CÍRCULO (aba Visão Geral) ══════════════════════════
+   Estado de zoom/pan para o canvas principal
+   ═══════════════════════════════════════════════════════ */
+let dots = [];
+let circleState = { scale:1, offX:0, offY:0, dragging:false, lastX:0, lastY:0 };
+
+function drawCircle() {
+  const pane   = document.getElementById('circlePane');
+  const canvas = document.getElementById('cc');
+  if (!pane.offsetWidth || pane.style.display==='none') return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.min(pane.offsetWidth-32, pane.offsetHeight-80, 600);
+  if (W < 80) return;
+  canvas.style.width  = W+'px';
+  canvas.style.height = W+'px';
+  canvas.width  = W*dpr;
+  canvas.height = W*dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, W);
+  // Aplica transformação de zoom/pan
+  ctx.save();
+  ctx.translate(W/2 + circleState.offX, W/2 + circleState.offY);
+  ctx.scale(circleState.scale, circleState.scale);
+  ctx.translate(-W/2, -W/2);
+  _drawCircleContent(ctx, W, filtered(), false);
+  ctx.restore();
+}
+
+function resetCircle() { circleState = {scale:1,offX:0,offY:0,dragging:false,lastX:0,lastY:0}; drawCircle(); }
+function zoomCircle(factor) { circleState.scale = Math.min(Math.max(circleState.scale*factor, 0.3), 5); drawCircle(); }
+
+/* ═══ ECOSSISTEMA (aba separada, dois círculos) ══════════ */
+let dotsJur = [], dotsAdm = [];
+let ecoState = {
+  jur: { scale:1, offX:0, offY:0, dragging:false, lastX:0, lastY:0 },
+  adm: { scale:1, offX:0, offY:0, dragging:false, lastX:0, lastY:0 },
+};
+
+function drawEco() {
+  const f = filtered();
+  _drawEcoCanvas('cc-jur', 'cleg-jur', f.filter(p=>p.setor==='Jurídico'), FAIXAS_JUR, 'jur', 'asbz');
+  _drawEcoCanvas('cc-adm', 'cleg-adm', f.filter(p=>p.setor==='Administrativo'), FAIXAS_ADM, 'adm', 'asbz');
+}
+
+function resetEco(id) { ecoState[id] = {scale:1,offX:0,offY:0,dragging:false,lastX:0,lastY:0}; drawEco(); }
+function zoomEco(id, factor) { ecoState[id].scale = Math.min(Math.max(ecoState[id].scale*factor, 0.3), 5); drawEco(); }
+
+/* ── Renderizador de canvas circular ───────────────────── */
+function _drawCircleContent(ctx, W, pessoas, isEco) {
+  const cx=W/2, cy=W/2, maxR=W/2-18;
+  const coreR = maxR*.1;
+
+  // Determina faixas ativas
+  const by={};
+  FAIXAS.forEach(fc=>by[fc.k]=[]);
+  pessoas.forEach(p=>{const k=p.faixaCarreira||'Outro';if(!by[k])by[k]=[];by[k].push(p);});
+  const actFx = FAIXAS.filter(fc=>by[fc.k].length>0);
+  if (!actFx.length) return;
+  const nR=actFx.length;
+  const ringW=(maxR-coreR)/nR;
+
+  // Anéis de fundo
+  for(let i=nR-1; i>=0; i--){
+    const fc=actFx[i], r=coreR+(i+1)*ringW;
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=fc.c+'0C';ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=fc.c+'30';ctx.lineWidth=1;ctx.stroke();
+  }
+  // Core /asbz
+  const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,coreR);
+  gr.addColorStop(0,'#C02A08');
+  gr.addColorStop(1,'#E8320A');
+  ctx.beginPath();ctx.arc(cx,cy,coreR,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();
+  // Barra diagonal decorativa
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=coreR*.12;ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(cx-coreR*.22, cy+coreR*.45);
+  ctx.lineTo(cx+coreR*.22, cy-coreR*.45);
+  ctx.stroke();ctx.restore();
+  // Texto "asbz" no core
+  ctx.fillStyle='#fff';
+  ctx.font=`700 ${Math.max(8,coreR*.24)}px 'DM Sans',sans-serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('asbz',cx+coreR*.04,cy);
+
+  const localDots=[];
+  actFx.forEach((fc,ri)=>{
+    const ps=by[fc.k], r=coreR+ri*ringW+ringW*.52, n=ps.length;
+    const rot=-Math.PI/2+(ri*Math.PI/16);
+    ps.forEach((p,pi)=>{
+      const angle=rot+(pi/n)*Math.PI*2;
+      const px=cx+r*Math.cos(angle), py=cy+r*Math.sin(angle);
+      // Linha conectora
+      ctx.beginPath();
+      ctx.moveTo(cx+(coreR+3)*Math.cos(angle),cy+(coreR+3)*Math.sin(angle));
+      ctx.lineTo(px,py);ctx.strokeStyle=fc.c+'22';ctx.lineWidth=1;ctx.stroke();
+      // Ponto
+      const dr=Math.max(4.5,Math.min(9,ringW*.18));
+      ctx.beginPath();ctx.arc(px,py,dr+1.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+      ctx.beginPath();ctx.arc(px,py,dr,0,Math.PI*2);ctx.fillStyle=fc.c;ctx.fill();
+      // Label nome (quando poucos)
+      if(n<=20){
+        const lx=cx+(r+dr+9)*Math.cos(angle), ly=cy+(r+dr+9)*Math.sin(angle);
+        ctx.save();ctx.translate(lx,ly);
+        const flip=Math.cos(angle)<-0.1;
+        ctx.rotate(flip?angle+Math.PI:angle);
+        ctx.fillStyle='#1A1918';
+        ctx.font=`500 ${Math.max(7.5,Math.min(9.5,ringW*.14))}px 'DM Sans',sans-serif`;
+        ctx.textAlign=flip?'right':'left';ctx.textBaseline='middle';
+        ctx.fillText(p.nome.split(' ')[0],0,0);
+        ctx.restore();
+      }
+      localDots.push({p,x:px,y:py,r:dr+5});
+    });
+    // Label da faixa no anel
+    const la=-Math.PI/2-0.14+ri*.04;
+    ctx.font=`700 ${Math.max(7,Math.min(9,ringW*.14))}px 'DM Sans',sans-serif`;
+    ctx.fillStyle=fc.c+'BB';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(fc.k.replace('Faixa ',''),cx+r*Math.cos(la),cy+r*Math.sin(la));
+  });
+  return localDots;
+}
+
+function _drawEcoCanvas(canvasId, legId, pessoas, faixasDef, stateKey, coreLabel) {
+  const pane   = document.getElementById(canvasId).parentElement;
+  const canvas = document.getElementById(canvasId);
+  if (!pane.offsetWidth) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.min(pane.offsetWidth-32, pane.offsetHeight-90, 540);
+  if (W < 80) return;
+  canvas.style.width  = W+'px';
+  canvas.style.height = W+'px';
+  canvas.width  = W*dpr;
+  canvas.height = W*dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, W);
+
+  const st = ecoState[stateKey];
+  ctx.save();
+  ctx.translate(W/2+st.offX, W/2+st.offY);
+  ctx.scale(st.scale, st.scale);
+  ctx.translate(-W/2, -W/2);
+
+  const cx=W/2, cy=W/2, maxR=W/2-18, coreR=maxR*.1;
+  const by={};
+  faixasDef.forEach(fc=>by[fc.k]=[]);
+  pessoas.forEach(p=>{const k=p.faixaCarreira||'Outro';if(!by[k])by[k]=[];by[k].push(p);});
+  // Filtra apenas faixas com pessoas, mantendo ordem (júnior→sênior)
+  const actFx=faixasDef.filter(fc=>by[fc.k]&&by[fc.k].length>0);
+  if (!actFx.length) {
+    ctx.restore();
+    ctx.fillStyle='#A09E9C';ctx.font=`400 12px 'DM Sans',sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('Sem dados para este setor',W/2,W/2);
+    return;
+  }
+  const nR=actFx.length;
+  const ringW=(maxR-coreR)/nR;
+
+  // Anéis
+  for(let i=nR-1;i>=0;i--){
+    const fc=actFx[i],r=coreR+(i+1)*ringW;
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=fc.c+'0C';ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=fc.c+'30';ctx.lineWidth=1;ctx.stroke();
+  }
+  // Core
+  const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,coreR);
+  gr.addColorStop(0,'#C02A08');gr.addColorStop(1,'#E8320A');
+  ctx.beginPath();ctx.arc(cx,cy,coreR,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=coreR*.12;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx-coreR*.22,cy+coreR*.45);ctx.lineTo(cx+coreR*.22,cy-coreR*.45);ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='#fff';
+  ctx.font=`700 ${Math.max(7,coreR*.22)}px 'DM Sans',sans-serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('asbz',cx+coreR*.04,cy);
+
+  const localDots=[];
+  actFx.forEach((fc,ri)=>{
+    const ps=by[fc.k],r=coreR+ri*ringW+ringW*.52,n=ps.length;
+    const rot=-Math.PI/2+(ri*Math.PI/16);
+    ps.forEach((p,pi)=>{
+      const angle=rot+(pi/n)*Math.PI*2;
+      const px=cx+r*Math.cos(angle),py=cy+r*Math.sin(angle);
+      ctx.beginPath();ctx.moveTo(cx+(coreR+3)*Math.cos(angle),cy+(coreR+3)*Math.sin(angle));
+      ctx.lineTo(px,py);ctx.strokeStyle=fc.c+'22';ctx.lineWidth=1;ctx.stroke();
+      const dr=Math.max(4.5,Math.min(9,ringW*.18));
+      ctx.beginPath();ctx.arc(px,py,dr+1.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+      ctx.beginPath();ctx.arc(px,py,dr,0,Math.PI*2);ctx.fillStyle=fc.c;ctx.fill();
+      if(n<=24){
+        const lx=cx+(r+dr+9)*Math.cos(angle),ly=cy+(r+dr+9)*Math.sin(angle);
+        ctx.save();ctx.translate(lx,ly);
+        const flip=Math.cos(angle)<-0.1;
+        ctx.rotate(flip?angle+Math.PI:angle);
+        ctx.fillStyle='#1A1918';
+        ctx.font=`500 ${Math.max(7,Math.min(9,ringW*.14))}px 'DM Sans',sans-serif`;
+        ctx.textAlign=flip?'right':'left';ctx.textBaseline='middle';
+        ctx.fillText(p.nome.split(' ')[0],0,0);
+        ctx.restore();
+      }
+      localDots.push({p,x:px,y:py,r:dr+5,scale:st.scale,offX:st.offX,offY:st.offY,W});
+    });
+    const la=-Math.PI/2-0.14+ri*.04;
+    ctx.font=`700 ${Math.max(7,Math.min(9,ringW*.14))}px 'DM Sans',sans-serif`;
+    ctx.fillStyle=fc.c+'BB';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(fc.k.replace('Faixa ',''),cx+r*Math.cos(la),cy+r*Math.sin(la));
+  });
+
+  ctx.restore();
+
+  // Atualiza dots para hover
+  if (stateKey==='jur') dotsJur=localDots;
+  else dotsAdm=localDots;
+
+  // Legenda
+  const legEl=document.getElementById(legId);
+  if (legEl) legEl.innerHTML=actFx.map(fc=>`<div class="leg-item"><div class="leg-dot" style="background:${fc.c}"></div>${fc.l}</div>`).join('');
+}
+
+/* ── Evento hover do círculo principal ──────────────────── */
+document.getElementById('cc').addEventListener('mousemove',function(e){
+  const rect=this.getBoundingClientRect();
+  const W=parseFloat(this.style.width)||1;
+  const sx=(e.clientX-rect.left)*(W/rect.width);
+  const sy=(e.clientY-rect.top )*(W/rect.height);
+  // Converte coordenadas levando em conta zoom/pan
+  const st=circleState;
+  const tx=(sx-W/2-st.offX)/st.scale+W/2;
+  const ty=(sy-W/2-st.offY)/st.scale+W/2;
+  let found=null;
+  for(const d of dots){if(Math.hypot(d.x-tx,d.y-ty)<d.r+3){found=d;break;}}
+  if(found){const p=found.p;const a=anos(p);st_tip(e,p.nome,p.area||'',p.faixaCarreira||'',isNA(p.gestor)?'':p.gestor,p.sexo||'',a!==null?a:'');}
+  else ht();
+});
+document.getElementById('cc').addEventListener('mouseleave',ht);
+
+/* ── Zoom/pan no círculo principal ──────────────────────── */
+document.getElementById('cc').addEventListener('wheel', function(e){
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.91;
+  zoomCircle(factor);
+}, {passive:false});
+
+(function(){
+  const el=document.getElementById('cc');
+  el.addEventListener('mousedown',e=>{circleState.dragging=true;circleState.lastX=e.clientX;circleState.lastY=e.clientY;});
+  document.addEventListener('mousemove',e=>{
+    if(!circleState.dragging)return;
+    circleState.offX+=(e.clientX-circleState.lastX);
+    circleState.offY+=(e.clientY-circleState.lastY);
+    circleState.lastX=e.clientX;circleState.lastY=e.clientY;
+    drawCircle();
+  });
+  document.addEventListener('mouseup',()=>{circleState.dragging=false;});
+})();
+
+/* ── Zoom/pan nos ecossistemas ──────────────────────────── */
+function setupEcoInteraction(canvasId, stateKey) {
+  const el = document.getElementById(canvasId);
+  el.addEventListener('wheel', function(e){
+    e.preventDefault();
+    const f=e.deltaY<0?1.1:0.91;
+    ecoState[stateKey].scale=Math.min(Math.max(ecoState[stateKey].scale*f,0.3),5);
+    drawEco();
+  },{passive:false});
+  el.addEventListener('mousedown',e=>{ecoState[stateKey].dragging=true;ecoState[stateKey].lastX=e.clientX;ecoState[stateKey].lastY=e.clientY;});
+  document.addEventListener('mousemove',e=>{
+    if(!ecoState[stateKey].dragging)return;
+    ecoState[stateKey].offX+=(e.clientX-ecoState[stateKey].lastX);
+    ecoState[stateKey].offY+=(e.clientY-ecoState[stateKey].lastY);
+    ecoState[stateKey].lastX=e.clientX;ecoState[stateKey].lastY=e.clientY;
+    drawEco();
+  });
+  document.addEventListener('mouseup',()=>{ecoState[stateKey].dragging=false;});
+  // Hover tooltip
+  el.addEventListener('mousemove',function(e){
+    const rect=this.getBoundingClientRect();
+    const W=parseFloat(this.style.width)||1;
+    const sx=(e.clientX-rect.left)*(W/rect.width);
+    const sy=(e.clientY-rect.top )*(W/rect.height);
+    const st=ecoState[stateKey];
+    const tx=(sx-W/2-st.offX)/st.scale+W/2;
+    const ty=(sy-W/2-st.offY)/st.scale+W/2;
+    const dotsList = stateKey==='jur' ? dotsJur : dotsAdm;
+    let found=null;
+    for(const d of dotsList){if(Math.hypot(d.x-tx,d.y-ty)<d.r+3){found=d;break;}}
+    if(found){const p=found.p;const a=anos(p);st_tip(e,p.nome,p.area||'',p.faixaCarreira||'',isNA(p.gestor)?'':p.gestor,p.sexo||'',a!==null?a:'');}
+    else ht();
+  });
+  el.addEventListener('mouseleave',ht);
+}
+
+/* ── Legenda do círculo principal ───────────────────────── */
+function buildLegend() {
+  document.getElementById('cleg').innerHTML = FAIXAS.map(fc =>
+    `<div class="leg-item"><div class="leg-dot" style="background:${fc.c}"></div>${fc.l}</div>`
+  ).join('');
+}
+
+/* ── TOOLTIP ────────────────────────────────────────────── */
+const tip = document.getElementById('tip');
+function st_tip(e, nome, area, faixa, gestor, sexo, a) {
+  const si = sexo==='M'?'♂':sexo==='F'?'♀':'';
+  tip.innerHTML = `<strong>${nome} ${si}</strong>${faixa}${area?`<br>📂 ${area}`:''}${gestor?`<br>👤 ${gestor}`:''}${a!==''?`<br>🕐 ${a} ano${a!=1?'s':''} de casa`:''}`;
+  tip.classList.add('on'); pt(e);
+}
+function ht() { tip.classList.remove('on'); }
+document.addEventListener('mousemove', pt);
+function pt(e) { if(!tip.classList.contains('on'))return; tip.style.left=(e.clientX+16)+'px'; tip.style.top=(e.clientY-8)+'px'; }
+
+/* ── INICIALIZAÇÃO ──────────────────────────────────────── */
+function init() {
+  carregarDados();       // carrega dados (Power BI ou mock)
+  buildCascade();        // monta selects de filtro
+  buildFaixaPills();     // monta pills de faixa
+  buildLegend();         // monta legenda do círculo
+  applyLayout();         // aplica layout padrão
+  setupEcoInteraction('cc-jur','jur');  // interatividade ecossistema Jurídico
+  setupEcoInteraction('cc-adm','adm');  // interatividade ecossistema Administrativo
+  ra();                  // renderiza tudo
+  window.addEventListener('resize', () => { drawCircle(); if(curTab==='Eco') drawEco(); });
+}
+
+init();
+</script>
+</body>
+</html>
