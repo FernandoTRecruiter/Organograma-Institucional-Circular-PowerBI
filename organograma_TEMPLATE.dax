@@ -732,11 +732,11 @@ var ANO = new Date().getFullYear();
 var ANIM_THRESHOLD = 50;
 
 var BLACKLIST = [
-  // { campo: 'faixaCarreira', valor: 'Sócio Consultor' }
+  
 ];
 
 var AGREGADOR = [
-  // { nome: 'Nome Completo', areas: ['Área 1', 'Área 2'] }
+  
 ];
 
 var FILTROS_EXTRAS = [
@@ -789,18 +789,22 @@ var ORDER_CARDS = [
 function applyBlacklistAndAggregator(raw) {
   var result = [];
   raw.forEach(function(p) {
+
+    var agg = AGREGADOR.find(function(a) { return a.nome === p.nome; });
+    if (agg) {
+      result.push(Object.assign({}, p, { 
+        area: agg.areas[0],       
+        areas: agg.areas          
+      }));
+      return;
+    }
+
     var blocked = BLACKLIST.some(function(bl) {
-      return (p[bl.campo]||'').toLowerCase() === bl.valor.toLowerCase();
+      return (p[bl.campo] || '').toLowerCase() === bl.valor.toLowerCase();
     });
     if (blocked) return;
-    var agg = AGREGADOR.find(function(a){ return a.nome === p.nome; });
-    if (agg) {
-      agg.areas.forEach(function(area) {
-        result.push(Object.assign({}, p, { area: area }));
-      });
-    } else {
-      result.push(p);
-    }
+
+    result.push(p);
   });
   return result;
 }
@@ -1007,7 +1011,15 @@ function filtered() {
   if (!DADOS || !DADOS.length) return [];
   return DADOS.filter(function(d) {
     if (_sel.setor  && d.setor  !== _sel.setor)  return false;
-    if (_sel.area   && d.area   !== _sel.area)   return false;
+    if (_sel.area) {
+  var areaMatch = false;
+  if (d.areas) {
+    areaMatch = d.areas.some(function(a) { return a === _sel.area; });
+  } else {
+    areaMatch = d.area === _sel.area;
+  }
+  if (!areaMatch) return false;
+}
     if (_sel.gestor && (isNA(d.gestor)||d.gestor!==_sel.gestor) && d.nome!==_sel.gestor) return false;
     if (_sel.prof   && d.nome   !== _sel.prof)   return false;
     if (_sel.celula && (d.celula||'') !== _sel.celula) return false;
