@@ -141,10 +141,137 @@ Abra o arquivo `organograma_preview.html` diretamente no seu navegador para ver 
 
 Este projeto é disponibilizado para uso livre, adaptação e distribuição. Créditos são obrigatórios.
 
+
+# ENGLISH ---
+
+## 📌 What is this project?
+ 
+A DAX measure that generates a complete, self-contained HTML/CSS/JS structure directly inside Power BI. By adding the measure into an **HTML Content** visual, you get a fully interactive institutional org chart — featuring three visualization modes, cascading filters, orbital animation, profile photos, a detail modal, and birthday detection.
+ 
+**All in a single measure. Zero external dependencies.**
+ 
 ---
-
-## 🙋 Sobre
-
-Desenvolvido por uma profissional de **Recrutamento & Seleção** que prova que, com curiosidade, vontade de aprender e um pouco de IA, dá pra ir muito além do esperado. 🚀
-
-Se este projeto te ajudou, deixa uma ⭐ no repositório!
+ 
+## 🎯 Available Views
+ 
+| Mode | Description |
+|------|-------------|
+| **Split (Overview)** | Card grid by career level + animated orbital circle side by side |
+| **Cards** | Full-screen card grid |
+| **Circle** | Full-screen animated orbital canvas |
+ 
+---
+ 
+## ✨ Key Features
+ 
+- 🔍 **Cascading filters with search** — Department › Area › Manager › Employee › Cell (extensible)
+- 🏷️ **Career level and tenure pills** on each card
+- 🌀 **Animated orbital circle** — dots grouped by level, smooth rotation, alternating rings
+- 📷 **Photos on dots** when ≤ 80 employees (initials as automatic fallback)
+- 🎂 **Automatic birthday detection**
+- 🚫 **BLACKLIST** — hide employees or entire groups by any field
+- 🔀 **AGGREGATOR** — allows one employee to appear across multiple areas
+- 🖱️ **Detail modal** on card or dot click
+- 🌙 **Light/Dark theme** with persistence
+- 📱 **Automatic dot redistribution** when filtering
+---
+ 
+## 🗂️ Repository Structure
+ 
+```
+📁 organograma-powerbi/
+├── 📄 README.md                        ← you are here
+├── 📄 organograma_TEMPLATE.dax         ← complete DAX measure (copy and paste into Power BI — follow the documentation to include and edit the values you need)
+├── 📄 organograma_preview.html         ← static preview to view in your browser
+└── 📄 documentacao_organograma.docx    ← full technical documentation
+```
+ 
+---
+ 
+## 🚀 How to Use
+ 
+### Prerequisites
+ 
+- Power BI Desktop or Service (Pro, Premium, or Fabric)
+- **HTML Content** visual installed ([available on AppSource](https://appsource.microsoft.com/))
+- Data table with the columns described in the documentation
+### Installation in 3 Steps
+ 
+**1. Install the HTML Content visual**
+> In Power BI Desktop → "Get more visuals" (⋯ icon in the Visualizations pane) → search for "HTML Content" → Add
+ 
+**2. Create the DAX measure**
+> "Modeling" ribbon → "New measure" → name it exactly `OrganogramaHTML` → paste the contents of `organograma_TEMPLATE.dax`
+ 
+**3. Add to the canvas**
+> Drag the HTML Content icon onto the canvas → drag `OrganogramaHTML` into the "Values" field → resize to full screen
+ 
+---
+ 
+## 🔧 Adapting to Your Company
+ 
+Open the `.dax` file and locate the edit points below:
+ 
+| What to change | Where in the DAX |
+|----------------|------------------|
+| Data table name | `_src` — replace `'Banco de Dados'` |
+| Column names | `_src` (SUMMARIZE) and `_dados` (CONCATENATEX) |
+| Career level colors | `_h4` — `COR_MAP` |
+| Card group order | `_h4` — `ORDER_CARDS` |
+| Company name in the top bar | `_h3` — `<span class="brand-name">` tag |
+| Hide employees/groups | `_h3` — `BLACKLIST` |
+| Employee across multiple areas | `_h3` — `AGREGADOR` |
+| New filters | `_h3` — `FILTROS_EXTRAS` |
+ 
+> 📖 See the **full documentation** (`documentacao_organograma.docx`) for the step-by-step migration guide and reference for all parameters.
+ 
+---
+ 
+## 📐 Technical Structure of the Measure
+ 
+The DAX splits the HTML into 5 variables to work around the ~32,000-character per variable limit:
+ 
+```
+_src    → ADDCOLUMNS/SUMMARIZE — reads the table and calculates AnoEntrada
+_dados  → CONCATENATEX — serializes each employee as a JSON object
+_h1     → Full HTML + CSS (reset, topbar, cards, modal, dark mode)
+_h2     → CSS continuation (tree, animations, birthday card)
+_h3     → HTML body + CONFIG (BLACKLIST, AGREGADOR, FILTROS_EXTRAS)
+_h4     → JS: state, filters, dropdowns, renderCards()
+_h5     → JS: renderTree(), modal, drawRing(), theme, init()
+_html   → Concatenation of _h1 through _h5
+_final  → SUBSTITUTE(_html, "__DADOS__", _dados) — injects the real JSON
+```
+ 
+---
+ 
+## 🗃️ Expected Table Columns
+ 
+| JSON Field | Table Column | Required? |
+|------------|--------------|:---------:|
+| `nome` | Professional | ✅ |
+| `faixaCarreira` | Career Level | ✅ |
+| `setor` | Department | ✅ |
+| `area` | Area | — |
+| `gestor` | Manager | — |
+| `url` | URL (public photo) | — |
+| `sigla` | Initials | — |
+| `email` | Corporate Email | — |
+| `anoEntrada` | Calculated: `YEAR(Admission)` | — |
+| `nascimento` | `FORMAT(Birthday, "DD/MM")` | — |
+| `catSistema` | System Category | — |
+| `celula` | Cell | — |
+ 
+---
+ 
+## 🖼️ Preview
+ 
+Open the `organograma_preview.html` file directly in your browser to see a static demo of the visual before setting it up in Power BI.
+ 
+---
+ 
+## 📄 License
+ 
+This project is available for free use, adaptation, and distribution. Credit is required.
+ 
+---
